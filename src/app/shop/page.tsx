@@ -12,11 +12,11 @@ export const metadata: Metadata = {
 };
 
 interface ShopPageProps {
-  searchParams: Promise<{ category?: string }>;
+  searchParams: Promise<{ category?: string; q?: string; garden?: string }>;
 }
 
 async function ShopCatalogLoader({ searchParams }: ShopPageProps) {
-  const [{ category }, productsResult, categoriesResult] = await Promise.all([
+  const [{ category, q, garden }, productsResult, categoriesResult] = await Promise.all([
     searchParams,
     getProducts(),
     getCategories(),
@@ -27,6 +27,8 @@ async function ShopCatalogLoader({ searchParams }: ShopPageProps) {
       products={productsResult.items}
       categories={categoriesResult.items}
       initialCategory={category}
+      initialQuery={q}
+      initialGarden={garden}
     />
   );
 }

@@ -12,7 +12,16 @@ interface ShopCatalogProps {
   products: Product[];
   categories: ProductCategory[];
   initialCategory?: string;
+  initialQuery?: string;
+  initialGarden?: string;
 }
+
+const GARDEN_TYPE_MAP: Record<string, string[]> = {
+  rooftop: ["ছাদবাগান"],
+  balcony: ["বারান্দা", "টবের গাছ"],
+  indoor: ["ইনডোর", "ছায়াযুক্ত স্থান"],
+  kitchen: ["মরিচ", "টমেটো", "সবজি", "লেবু"],
+};
 
 /**
  * E-commerce catalog with left-sidebar faceted filters (desktop) and filter drawer (mobile).
@@ -21,6 +30,8 @@ export function ShopCatalog({
   products,
   categories,
   initialCategory = "all",
+  initialQuery = "",
+  initialGarden = "",
 }: ShopCatalogProps) {
   const cropFilters = useMemo(
     () => Array.from(new Set(products.flatMap((p) => p.cropTypes))),
@@ -29,11 +40,17 @@ export function ShopCatalog({
   const [selectedCategory, setSelectedCategory] = useState(
     categories.some((c) => c.slug === initialCategory) ? initialCategory : "all"
   );
-  const [selectedCrops, setSelectedCrops] = useState<string[]>([]);
+  const [selectedCrops, setSelectedCrops] = useState<string[]>(() => {
+    const mapped = GARDEN_TYPE_MAP[initialGarden.toLowerCase()];
+    if (!mapped) return [];
+    return cropFilters.filter((crop) =>
+      mapped.some((keyword) => crop.includes(keyword))
+    );
+  });
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [inStockOnly, setInStockOnly] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [sortBy, setSortBy] = useState<SortOption>("popular");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 

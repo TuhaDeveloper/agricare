@@ -98,9 +98,12 @@ export interface RecommendedGuideItem {
 export interface PlantAnalysisResult {
   mode: "live" | "gemini" | "pending";
   message: string;
+  plantIdentification?: string;
   tags?: string[];
   observedSymptoms?: string;
   possibleCauses?: string[];
+  alternativeCauses?: string[];
+  additionalInfoNeeded?: string[];
   uncertaintyNote?: string;
   actionSteps?: string[];
   relatedGuideCategory?: string;

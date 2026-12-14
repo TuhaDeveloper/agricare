@@ -37,6 +37,10 @@ export function ProductDetailActions({ product }: ProductDetailActionsProps) {
 
   const activePriceBdt = activeVariant?.priceBdt ?? product.priceBdt;
   const activeStockCount = activeVariant?.stockCount ?? product.stockCount;
+  const activeUnitLabel = activeVariant?.label ?? product.unitLabel;
+  const hasDiscount =
+    typeof product.originalPriceBdt === "number" &&
+    product.originalPriceBdt > activePriceBdt;
   const inStock = activeStockCount > 0;
 
   function addSelectedQuantity() {
@@ -60,16 +64,23 @@ export function ProductDetailActions({ product }: ProductDetailActionsProps) {
 
   return (
     <div className="space-y-5">
+      <div className="flex flex-wrap items-baseline gap-2.5">
+        <span className="text-2xl font-bold text-primary sm:text-3xl">
+          {formatBdtPrice(activePriceBdt)}
+        </span>
+        {hasDiscount ? (
+          <span className="text-base text-foreground-muted line-through">
+            {formatBdtPrice(product.originalPriceBdt!)}
+          </span>
+        ) : null}
+        <span className="text-sm text-foreground-muted">/ {activeUnitLabel}</span>
+      </div>
+
       {hasStructuredVariants ? (
         <div className="space-y-2.5">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className="text-sm font-medium text-foreground">
-              ধরন / মাপ: <span className="text-primary">{activeVariant?.label}</span>
-            </p>
-            <span className="text-lg font-bold text-primary">
-              {formatBdtPrice(activePriceBdt)}
-            </span>
-          </div>
+          <p className="text-sm font-medium text-foreground">
+            ধরন / মাপ: <span className="text-primary">{activeVariant?.label}</span>
+          </p>
           <div className="flex flex-wrap gap-2" role="group" aria-label="পণ্যের ধরন">
             {variantItems.map((variant) => {
               const active = activeVariant?.id === variant.id;
@@ -155,6 +166,12 @@ export function ProductDetailActions({ product }: ProductDetailActionsProps) {
             ? `স্টকে আছে (${toBengaliNumber(activeStockCount)}টি)`
             : "স্টক শেষ"}
         </span>
+
+        {quantity > 1 ? (
+          <span className="rounded-lg bg-surface-muted px-3 py-1 text-sm font-bold text-primary">
+            মোট: {formatBdtPrice(activePriceBdt * quantity)}
+          </span>
+        ) : null}
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row">

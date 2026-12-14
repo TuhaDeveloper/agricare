@@ -7,10 +7,13 @@ import type {
 } from "@/types/content";
 
 interface GeminiStructuredPayload {
+  plantIdentification?: string;
   tags?: string[];
   careTags?: string[];
   observedSymptoms?: string;
   possibleCauses?: string[];
+  alternativeCauses?: string[];
+  additionalInfoNeeded?: string[];
   uncertaintyNote?: string;
   actionSteps?: string[];
   relatedGuideCategory?: string;
@@ -99,19 +102,25 @@ async function analyzeWithGeminiFlash(
     .filter(Boolean)
     .join("\n");
 
-  const prompt = `আপনি বাংলাদেশের ছাদবাগান ও ঘরোয়া বাগানের জন্য একজন সহায়ক কৃষি পরামর্শদাতা।
+  const prompt = `আপনি বাংলাদেশের ছাদবাগান ও ঘরোয়া বাগানের জন্য একজন সহায়ক AI উদ্ভিদ-পরিচর্যা সহকারী।
 এই গাছের পাতার ছবিটি পর্যবেক্ষণ করে কেবল বাংলায় নিচের JSON ফরম্যাটে উত্তর দিন।
-নিশ্চিত রোগ নির্ণয় হিসেবে দাবি করবেন না; অনিশ্চয়তা থাকলে স্পষ্টভাবে উল্লেখ করুন এবং কোনো রাসায়নিক কীটনাশকের ডোজ লিখবেন না।
+সতর্কতা:
+- কখনোই "নিশ্চিত রোগ নির্ণয়" বা "১০০% নিশ্চিত" দাবি করবেন না; এটি কেবল প্রাথমিক পর্যবেক্ষণ।
+- কোনো রাসায়নিক কীটনাশক বা ছত্রাকনাশকের নাম বা ডোজ লিখবেন না।
+- ছবি অস্পষ্ট হলে বা তথ্য কম থাকলে তা স্পষ্টভাবে জানান এবং কী কী অতিরিক্ত তথ্য/ছবি লাগবে তা উল্লেখ করুন।
 ${contextLines ? `\nঅতিরিক্ত তথ্য:\n${contextLines}` : ""}
 
 JSON schema:
 {
+  "plantIdentification": "গাছটি চিনতে পারলে সম্ভাব্য নাম, নাহলে 'ছবি থেকে নিশ্চিত হওয়া যায়নি'",
   "tags": ["সংক্ষিপ্ত ট্যাগ ১", "ট্যাগ ২"],
   "careTags": ["leaf_spot", "pruning", "soil", "nutrient", "pest", "care"],
   "observedSymptoms": "ছবিতে দেখা লক্ষণের সংক্ষিপ্ত বর্ণনা",
-  "possibleCauses": ["সম্ভাব্য কারণ ১", "সম্ভাব্য কারণ ২"],
+  "possibleCauses": ["সম্ভাব্য মূল কারণ ১", "সম্ভাব্য কারণ ২"],
+  "alternativeCauses": ["বিকল্প কারণ (যেমন অতিরিক্ত পানি বা রোদের ঘাটতি)"],
+  "additionalInfoNeeded": ["আরও স্পষ্ট করতে যা জানা দরকার (যেমন পানি দেওয়ার নিয়ম, রোদ)"],
   "uncertaintyNote": "ছবি অস্পষ্ট হলে বা নিশ্চিত হতে আরও কী তথ্য লাগবে",
-  "actionSteps": ["প্রাথমিক করণীয় ১", "করণীয় ২"],
+  "actionSteps": ["নিরাপদ প্রাথমিক করণীয় ১", "করণীয় ২"],
   "relatedGuideCategory": "রোগবালাই"
 }`;
 
@@ -170,13 +179,20 @@ JSON schema:
 
   return {
     mode: "live",
-    message: "পাতার প্রাথমিক পরীক্ষা সম্পন্ন হয়েছে।",
+    message: "AI-ভিত্তিক প্রাথমিক বিশ্লেষণ সম্পন্ন হয়েছে।",
+    plantIdentification: parsed.plantIdentification,
     tags: Array.isArray(parsed.tags) ? parsed.tags.slice(0, 5) : [],
     observedSymptoms: parsed.observedSymptoms,
     possibleCauses: Array.isArray(parsed.possibleCauses) ? parsed.possibleCauses : [],
+    alternativeCauses: Array.isArray(parsed.alternativeCauses)
+      ? parsed.alternativeCauses
+      : [],
+    additionalInfoNeeded: Array.isArray(parsed.additionalInfoNeeded)
+      ? parsed.additionalInfoNeeded
+      : [],
     uncertaintyNote:
       parsed.uncertaintyNote ??
-      "এটি প্রাথমিক পর্যবেক্ষণ; প্রয়োজনে আরও স্পষ্ট ছবি দিন বা আমাদের সহায়তা দলের পরামর্শ নিন।",
+      "এটি প্রাথমিক পর্যবেক্ষণ; প্রয়োজনে আরও স্পষ্ট ছবি দিন অথবা কৃষিবিদের পরামর্শ নিন।",
     actionSteps: Array.isArray(parsed.actionSteps) ? parsed.actionSteps : [],
     relatedGuideCategory: parsed.relatedGuideCategory ?? "রোগবালাই",
     recommendedProducts,

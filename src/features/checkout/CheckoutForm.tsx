@@ -11,9 +11,10 @@ import {
   Tag,
   Truck,
 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { getCartItemKey, useCart } from "@/features/cart/CartProvider";
+import { trackEvent } from "@/lib/analytics";
 import { formatBdtPrice, toBengaliNumber } from "@/lib/format";
 
 const DISTRICTS = [
@@ -58,6 +59,7 @@ export function CheckoutForm() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmation, setConfirmation] = useState<OrderConfirmation | null>(null);
+  const idempotencyKeyRef = useRef<string | null>(null);
 
   const deliveryFeeBdt = city === "ঢাকা" ? 60 : 120;
   const discountBdt =
@@ -111,6 +113,13 @@ export function CheckoutForm() {
       return;
     }
 
+    if (!idempotencyKeyRef.current) {
+      idempotencyKeyRef.current =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `ks-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+
     setIsSubmitting(true);
     setErrorMessage(null);
 
@@ -125,6 +134,7 @@ export function CheckoutForm() {
           address: `${cleanArea}, ${cleanAddress}`,
           note: note.trim(),
           couponCode: appliedCoupon,
+          idempotencyKey: idempotencyKeyRef.current,
           items: items.map((entry) => ({
             productId: entry.product.id,
             variantId: entry.variantId,
@@ -143,7 +153,9 @@ export function CheckoutForm() {
       }
 
       const finalTotal = grandTotalBdt;
+      idempotencyKeyRef.current = null;
       clearCart();
+      trackEvent("order_placed", { totalBdt: finalTotal });
       setConfirmation({
         orderId: data.orderId ?? "KS-ORDER",
         message: data.message ?? "আপনার অর্ডারটি সফলভাবে গৃহীত হয়েছে।",
@@ -202,11 +214,14 @@ export function CheckoutForm() {
         </div>
 
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <LinkButton href="/shop" variant="primary">
-            আরও কেনাকাটা করুন
+          <LinkButton
+            href={`/track-order?order=${encodeURIComponent(confirmation.orderId)}`}
+            variant="primary"
+          >
+            অর্ডার ট্র্যাক করুন
           </LinkButton>
-          <LinkButton href="/guides" variant="outline">
-            কৃষি গাইড পড়ুন
+          <LinkButton href="/shop" variant="outline">
+            আরও কেনাকাটা করুন
           </LinkButton>
         </div>
       </div>

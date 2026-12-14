@@ -57,6 +57,11 @@ export const DEMO_PRODUCTS: Product[] = [
       { url: "/images/product-potting-soil.jpg", alt: "মাটির টবের উপযোগী জৈব পটিং মিক্স" },
     ],
     variants: ["৮ ইঞ্চি", "১০ ইঞ্চি", "১২ ইঞ্চি"],
+    variantItems: [
+      { id: "var-pot-8", sku: "KS-POT-101-8", attributeType: "size", label: "৮ ইঞ্চি", priceBdt: 140, stockCount: 10 },
+      { id: "var-pot-10", sku: "KS-POT-101-10", attributeType: "size", label: "১০ ইঞ্চি", priceBdt: 180, stockCount: 24 },
+      { id: "var-pot-12", sku: "KS-POT-101-12", attributeType: "size", label: "১২ ইঞ্চি", priceBdt: 250, stockCount: 8 },
+    ],
     shortDescription:
       "ছাদবাগান ও বারান্দার গাছের শিকড়ে বাতাস চলাচলের জন্য উপযোগী পোড়ামাটির টব।",
     details: [
@@ -87,6 +92,10 @@ export const DEMO_PRODUCTS: Product[] = [
       { url: "/images/guide-rooftop-chili.jpg", alt: "পটিং মিক্সে বেড়ে ওঠা সুস্থ চারা" },
     ],
     variants: ["৫ কেজি", "১০ কেজি"],
+    variantItems: [
+      { id: "var-soil-5", sku: "KS-SOL-204-5KG", attributeType: "weight", label: "৫ কেজি", priceBdt: 280, stockCount: 18 },
+      { id: "var-soil-10", sku: "KS-SOL-204-10KG", attributeType: "weight", label: "১০ কেজি", priceBdt: 520, stockCount: 12 },
+    ],
     shortDescription:
       "দোআঁশ মাটি, ভার্মি কম্পোস্ট ও কোকোপিট মিশ্রিত ঝরঝরে প্রস্তুত মাটি।",
     details: [
@@ -145,7 +154,11 @@ export const DEMO_PRODUCTS: Product[] = [
       { url: "/images/guide-leaf-spot.jpg", alt: "পাতার প্রাথমিক যত্নে ব্যবহারযোগ্য" },
       { url: "/images/guide-rooftop-chili.jpg", alt: "সুস্থ ছাদবাগানের নিয়মিত পরিচর্যা" },
     ],
-    variants: ["স্টার্টার কীট", "ফ্যামিলি প্যাক"],
+    variants: ["৫০০ মি.লি. কীট", "১ লিটার ফ্যামিলি কীট"],
+    variantItems: [
+      { id: "var-kit-500", sku: "KS-KIT-401-500ML", attributeType: "volume_liter", label: "৫০০ মি.লি. কীট", priceBdt: 520, stockCount: 9 },
+      { id: "var-kit-1l", sku: "KS-KIT-401-1L", attributeType: "volume_liter", label: "১ লিটার ফ্যামিলি কীট", priceBdt: 890, stockCount: 5 },
+    ],
     shortDescription:
       "ঘরোয়া বাগানের নিয়মিত পরিচর্যার জন্য মিস্ট স্প্রে, জৈব উপাদান ও বাগানের গ্লাভস সেট।",
     details: [
@@ -174,6 +187,10 @@ export const DEMO_PRODUCTS: Product[] = [
       { url: "/images/guide-rooftop-chili.jpg", alt: "সবজি গাছে ভার্মি কম্পোস্টের ব্যবহার" },
     ],
     variants: ["৩ কেজি", "৫ কেজি"],
+    variantItems: [
+      { id: "var-vermi-3", sku: "KS-SOL-209-3KG", attributeType: "weight", label: "৩ কেজি", priceBdt: 160, stockCount: 30 },
+      { id: "var-vermi-5", sku: "KS-SOL-209-5KG", attributeType: "weight", label: "৫ কেজি", priceBdt: 250, stockCount: 15 },
+    ],
     shortDescription:
       "গাছের দ্রুত বৃদ্ধি ও মাটির উর্বরতা বাড়াতে ১০০% প্রাকৃতিক ও গন্ধহীন কেঁচো সার।",
     details: [

@@ -10,8 +10,13 @@ import { ProductCard } from "@/components/ui/ProductCard";
 import { ProductDetailActions } from "@/features/shop/ProductDetailActions";
 import { ProductGallery } from "@/features/shop/ProductGallery";
 import { ProductReviewsSection } from "@/features/shop/ProductReviewsSection";
-import { getCategories, getProductBySlug, getProducts } from "@/lib/api";
-import { formatBdtPrice, toBengaliNumber } from "@/lib/format";
+import {
+  getCategories,
+  getProductBySlug,
+  getProducts,
+  getPublishedGuides,
+} from "@/lib/api";
+import { toBengaliNumber } from "@/lib/format";
 
 interface ProductDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -38,8 +43,13 @@ export async function generateMetadata({
 
 async function ProductDetailContent({ params }: ProductDetailPageProps) {
   const { slug } = await params;
-  const [{ product }, { items: allProducts }, { items: categories }] =
-    await Promise.all([getProductBySlug(slug), getProducts(), getCategories()]);
+  const [{ product }, { items: allProducts }, { items: categories }, { items: guides }] =
+    await Promise.all([
+      getProductBySlug(slug),
+      getProducts(),
+      getCategories(),
+      getPublishedGuides(),
+    ]);
 
   if (!product) {
     notFound();
@@ -54,10 +64,6 @@ async function ProductDetailContent({ params }: ProductDetailPageProps) {
     product.galleryImages.length > 0
       ? product.galleryImages
       : [{ url: product.imageUrl, alt: product.imageAlt }];
-
-  const hasDiscount =
-    typeof product.originalPriceBdt === "number" &&
-    product.originalPriceBdt > product.priceBdt;
 
   return (
     <Container className="space-y-10">
@@ -123,18 +129,6 @@ async function ProductDetailContent({ params }: ProductDetailPageProps) {
               </span>
             </div>
 
-            <div className="flex flex-wrap items-baseline gap-2.5 pt-2">
-              <span className="text-2xl font-bold text-primary sm:text-3xl">
-                {formatBdtPrice(product.priceBdt)}
-              </span>
-              {hasDiscount ? (
-                <span className="text-base text-foreground-muted line-through">
-                  {formatBdtPrice(product.originalPriceBdt!)}
-                </span>
-              ) : null}
-              <span className="text-sm text-foreground-muted">/ {product.unitLabel}</span>
-            </div>
-
             <p className="pt-1 text-sm text-foreground-muted sm:text-base">
               {product.shortDescription}
             </p>
@@ -185,6 +179,26 @@ async function ProductDetailContent({ params }: ProductDetailPageProps) {
               </span>
             ))}
           </div>
+
+          {guides.length > 0 ? (
+            <div className="mt-5 border-t border-border pt-4">
+              <h3 className="mb-2 text-sm font-bold text-foreground">
+                সংশ্লিষ্ট বাগান গাইড
+              </h3>
+              <ul className="space-y-1.5">
+                {guides.slice(0, 2).map((guide) => (
+                  <li key={guide.id}>
+                    <Link
+                      href={`/guides/${guide.slug}`}
+                      className="text-xs font-medium text-primary hover:underline underline-offset-4"
+                    >
+                      {guide.title} →
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </section>
       </div>
 

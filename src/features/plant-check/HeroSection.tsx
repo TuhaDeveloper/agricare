@@ -17,14 +17,15 @@ interface HeroSectionProps {
 export function HeroSection({ banner }: HeroSectionProps) {
   const { openScanModal } = usePhotoScan();
 
-  const badge = banner?.badge_text ?? "কৃত্রিম বুদ্ধিমত্তা ও ছাদবাগান সহায়তা";
-  const title = banner?.title_bn ?? "গাছের যত্ন, এখন আরও সহজ";
+  const badge = banner?.badge_text ?? "আপনার শখের বাগানের যত্নে, সবকিছু এক জায়গায়";
+  const title = banner?.title_bn ?? "আপনার ছাদেই গড়ে উঠুক সবুজের পৃথিবী।";
   const subtitle =
     banner?.subtitle_bn ??
-    "পাতার ছবি দিয়ে সম্ভাব্য কারণ ও করণীয় জানুন, এবং বাগানের পরীক্ষিত পণ্য ঘরে বসেই অর্ডার করুন।";
-  const primaryLabel = banner?.primary_cta_label ?? "ছবি দিয়ে দেখুন";
-  const secondaryLabel = banner?.secondary_cta_label ?? "দোকান দেখুন";
-  const secondaryHref = banner?.secondary_cta_href ?? "/shop";
+    "টব, বীজ, মাটি থেকে শুরু করে গাছের পরিচর্যার প্রয়োজনীয় সবকিছু এখন এক জায়গায়।";
+  const primaryLabel = banner?.primary_cta_label ?? "কেনাকাটা করুন";
+  const primaryHref = banner?.primary_cta_href ?? "/shop";
+  const secondaryLabel = banner?.secondary_cta_label ?? "গাছের সমস্যা জানুন";
+  const secondaryHref = banner?.secondary_cta_href ?? "#plant-check";
   const imageUrl = banner?.image_url ?? "/images/hero-leaf-scan.jpg";
 
   return (
@@ -63,29 +64,55 @@ export function HeroSection({ banner }: HeroSectionProps) {
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={(e) => openScanModal(e.currentTarget)}
-                  className="group inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-surface px-6 py-2.5 text-sm font-bold text-primary shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-surface-muted active:scale-95 sm:text-base"
-                >
-                  <Camera className="h-4 w-4" aria-hidden="true" />
-                  <span>{primaryLabel}</span>
-                  <ArrowRight
-                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                    aria-hidden="true"
-                  />
-                </button>
+                {primaryHref === "#plant-check" ? (
+                  <button
+                    type="button"
+                    onClick={(e) => openScanModal(e.currentTarget)}
+                    className="group inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-surface px-6 py-2.5 text-sm font-bold text-primary shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-surface-muted active:scale-95 sm:text-base"
+                  >
+                    <Camera className="h-4 w-4" aria-hidden="true" />
+                    <span>{primaryLabel}</span>
+                    <ArrowRight
+                      className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </button>
+                ) : (
+                  <Link
+                    href={primaryHref}
+                    className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-6 py-2.5 text-sm font-bold text-primary shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-surface-muted active:scale-95 sm:text-base"
+                  >
+                    <span>{primaryLabel}</span>
+                    <ArrowRight
+                      className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                )}
 
-                <Link
-                  href={secondaryHref}
-                  className="glass-card-dark group inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-on-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-on-primary/20 active:scale-95 sm:text-base"
-                >
-                  <span>{secondaryLabel}</span>
-                  <ArrowRight
-                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                    aria-hidden="true"
-                  />
-                </Link>
+                {secondaryLabel ? (
+                  secondaryHref === "#plant-check" ? (
+                    <button
+                      type="button"
+                      onClick={(e) => openScanModal(e.currentTarget)}
+                      className="glass-card-dark group inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-on-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-on-primary/20 active:scale-95 sm:text-base"
+                    >
+                      <Camera className="h-4 w-4" aria-hidden="true" />
+                      <span>{secondaryLabel}</span>
+                    </button>
+                  ) : (
+                    <Link
+                      href={secondaryHref}
+                      className="glass-card-dark group inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-on-primary transition-all duration-200 hover:-translate-y-0.5 hover:bg-on-primary/20 active:scale-95 sm:text-base"
+                    >
+                      <span>{secondaryLabel}</span>
+                      <ArrowRight
+                        className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  )
+                ) : null}
               </div>
             </div>
 

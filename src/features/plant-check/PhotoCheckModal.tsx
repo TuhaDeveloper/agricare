@@ -20,8 +20,57 @@ import {
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { useCart } from "@/features/cart/CartProvider";
+import { trackEvent } from "@/lib/analytics";
 import { formatBdtPrice, toBengaliNumber } from "@/lib/format";
 import type { PlantAnalysisResult, RecommendedProductItem } from "@/types/content";
+
+async function compressImageIfNeeded(file: File): Promise<File> {
+  if (file.size <= 450 * 1024 || typeof document === "undefined") {
+    return file;
+  }
+
+  return new Promise((resolve) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new window.Image();
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      const maxDim = 1280;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const width = Math.max(1, Math.round(img.width * scale));
+      const height = Math.max(1, Math.round(img.height * scale));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        resolve(file);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, width, height);
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            resolve(file);
+            return;
+          }
+          resolve(
+            new File([blob], file.name.replace(/\.[^.]+$/, ".jpg"), {
+              type: "image/jpeg",
+            })
+          );
+        },
+        "image/jpeg",
+        0.82
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+    img.src = objectUrl;
+  });
+}
 
 interface PhotoCheckModalProps {
   open: boolean;
@@ -149,8 +198,9 @@ export function PhotoCheckModal({
     setAnalysisResult(null);
 
     try {
+      const uploadFile = await compressImageIfNeeded(selectedFile);
       const formData = new FormData();
-      formData.append("image", selectedFile);
+      formData.append("image", uploadFile);
       if (plantName.trim()) formData.append("plantName", plantName.trim());
       if (symptoms.trim()) formData.append("symptoms", symptoms.trim());
       if (duration.trim()) formData.append("duration", duration.trim());
@@ -166,6 +216,7 @@ export function PhotoCheckModal({
       }
 
       setAnalysisResult(data);
+      trackEvent("plant_scan_completed", { mode: data.mode });
     } catch (err) {
       setErrorMessage(
         err instanceof Error
@@ -268,11 +319,11 @@ export function PhotoCheckModal({
         <div className="mb-4 flex items-center justify-between gap-3 border-b border-border pb-3">
           <div>
             <h2 id={titleId} className="text-xl font-bold text-foreground">
-              {analysisResult ? "পাতার পরীক্ষার ফলাফল" : "পাতার ছবি দিন"}
+              {analysisResult ? "AI-ভিত্তিক গাছের সমস্যা বিশ্লেষণ" : "পাতার ছবি দিন"}
             </h2>
             <p className="text-xs text-foreground-muted">
               {analysisResult
-                ? "সম্ভাব্য কারণ, করণীয় ধাপ এবং প্রয়োজনীয় বাগান পণ্য"
+                ? "সম্ভাব্য কারণ, প্রাথমিক করণীয় এবং প্রয়োজনীয় বাগান পণ্য"
                 : "আক্রান্ত পাতার পরিষ্কার ছবি তুলে বা গ্যালারি থেকে বেছে নিন"}
             </p>
           </div>
@@ -465,9 +516,18 @@ export function PhotoCheckModal({
 
             {/* Diagnosis Details */}
             <div className="space-y-3 rounded-xl border border-border bg-background p-4 text-sm">
+              {analysisResult.plantIdentification ? (
+                <div>
+                  <p className="font-bold text-foreground">সম্ভাব্য গাছ</p>
+                  <p className="mt-0.5 text-foreground-muted">
+                    {analysisResult.plantIdentification}
+                  </p>
+                </div>
+              ) : null}
+
               {analysisResult.observedSymptoms ? (
                 <div>
-                  <p className="font-bold text-foreground">পর্যবেক্ষণ</p>
+                  <p className="font-bold text-foreground">দৃশ্যমান লক্ষণ</p>
                   <p className="mt-0.5 text-foreground-muted">
                     {analysisResult.observedSymptoms}
                   </p>
@@ -486,9 +546,33 @@ export function PhotoCheckModal({
                 </div>
               ) : null}
 
+              {analysisResult.alternativeCauses &&
+              analysisResult.alternativeCauses.length > 0 ? (
+                <div>
+                  <p className="font-bold text-foreground">সম্ভাব্য বিকল্প কারণ</p>
+                  <ul className="mt-1 list-disc space-y-1 pl-4 text-foreground-muted">
+                    {analysisResult.alternativeCauses.map((alt) => (
+                      <li key={alt}>{alt}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+
+              {analysisResult.additionalInfoNeeded &&
+              analysisResult.additionalInfoNeeded.length > 0 ? (
+                <div>
+                  <p className="font-bold text-foreground">নিশ্চিত হতে আরও যে তথ্য সহায়ক</p>
+                  <ul className="mt-1 list-disc space-y-1 pl-4 text-foreground-muted">
+                    {analysisResult.additionalInfoNeeded.map((info) => (
+                      <li key={info}>{info}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+
               {analysisResult.actionSteps && analysisResult.actionSteps.length > 0 ? (
                 <div>
-                  <p className="font-bold text-foreground">ধাপে ধাপে করণীয়</p>
+                  <p className="font-bold text-foreground">প্রাথমিক করণীয়</p>
                   <ol className="mt-1 list-decimal space-y-1 pl-4 text-foreground-muted">
                     {analysisResult.actionSteps.map((step) => (
                       <li key={step}>{step}</li>
@@ -502,6 +586,10 @@ export function PhotoCheckModal({
                   * {analysisResult.uncertaintyNote}
                 </p>
               ) : null}
+
+              <p className="rounded-lg border border-border bg-surface px-3 py-2 text-[11px] leading-relaxed text-foreground-muted">
+                এই বিশ্লেষণ AI-এর মাধ্যমে তৈরি এবং এতে ভুল থাকতে পারে। গুরুতর সমস্যা বা রাসায়নিক ব্যবহারের আগে একজন যোগ্য কৃষিবিদের পরামর্শ নিন।
+              </p>
             </div>
 
             {/* Recommended Products with Direct Add to Cart */}
@@ -614,7 +702,7 @@ export function PhotoCheckModal({
               >
                 <span className="flex items-center gap-1.5">
                   <HelpCircle className="h-4 w-4 text-primary" aria-hidden="true" />
-                  <span>প্রয়োজনীয় ওষুধ পাচ্ছেন না বা বিশেষজ্ঞের পরামর্শ চান?</span>
+                  <span>সঠিক পণ্য খুঁজছেন বা সহায়তা প্রয়োজন?</span>
                 </span>
                 <span className="text-primary">{showSupportForm ? "বন্ধ" : "জানান"}</span>
               </button>
