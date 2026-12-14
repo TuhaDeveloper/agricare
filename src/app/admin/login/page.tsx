@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("admin@krishisheva.example");
+  const [email, setEmail] = useState("admin@chashghor.com");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -51,7 +51,7 @@ export default function AdminLoginPage() {
             <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-on-primary">
               <Sprout className="h-5 w-5" aria-hidden="true" />
             </span>
-            <span className="text-xl text-foreground">KrishiSheva</span>
+            <span className="text-xl text-foreground">ChashGhor</span>
           </Link>
           <h1 className="text-xl font-bold text-foreground">Admin Sign In</h1>
           <p className="text-sm text-foreground-muted">

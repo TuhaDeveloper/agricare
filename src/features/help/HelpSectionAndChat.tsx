@@ -200,7 +200,7 @@ export function HelpSectionAndChat() {
             ref={launcherRef}
             type="button"
             onClick={() => setChatOpen(true)}
-            aria-label="কৃষিসেবা সহায়তা চ্যাট খুলুন"
+            aria-label="চাষঘর সহায়তা চ্যাট খুলুন"
             aria-expanded={chatOpen}
             className="group relative inline-flex h-12 w-12 items-center justify-center gap-2 rounded-full border border-on-primary/25 bg-primary text-on-primary shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-xl sm:h-12 sm:w-auto sm:px-4"
           >
@@ -232,7 +232,7 @@ export function HelpSectionAndChat() {
               </span>
               <div>
                 <h2 id={drawerTitleId} className="text-sm font-bold leading-tight text-on-primary">
-                  কৃষিসেবা সহায়তা
+                  চাষঘর সহায়তা
                 </h2>
                 <p className="text-[11px] text-on-primary/80">
                   গাছের যত্ন · পণ্য · যেকোনো প্রশ্ন

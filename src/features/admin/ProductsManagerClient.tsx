@@ -62,7 +62,7 @@ export function ProductsManagerClient({
 
   const [nameBn, setNameBn] = useState("");
   const [sku, setSku] = useState("");
-  const [brand, setBrand] = useState("কৃষিসেবা");
+  const [brand, setBrand] = useState("চাষঘর");
   const [categoryId, setCategoryId] = useState(
     categories[0] ? String(categories[0].id) : ""
   );
@@ -180,7 +180,7 @@ export function ProductsManagerClient({
     setModalSuccess(null);
     setNameBn("");
     setSku("");
-    setBrand("কৃষিসেবা");
+    setBrand("চাষঘর");
     setCategoryId(categories[0] ? String(categories[0].id) : "");
     setPriceBdt("");
     setOriginalPriceBdt("");

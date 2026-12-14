@@ -4,9 +4,9 @@ export interface NavItem {
 }
 
 export const SITE_CONFIG = {
-  brandName: "কৃষিসেবা",
+  brandName: "চাষঘর",
   brandTagline: "আপনার শখের বাগানের যত্নে, সবকিছু এক জায়গায়।",
-  copyright: "© ২০২৬ কৃষিসেবা। সর্বস্বত্ব সংরক্ষিত।",
+  copyright: "© ২০২৬ চাষঘর। সর্বস্বত্ব সংরক্ষিত।",
   navItems: [
     { label: "হোম", href: "/" },
     { label: "দোকান", href: "/shop" },

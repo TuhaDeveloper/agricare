@@ -7,9 +7,9 @@ import { TrackOrderClient } from "@/features/orders/TrackOrderClient";
 import { getStorefrontConfig } from "@/lib/api";
 
 export const metadata: Metadata = {
-  title: "অর্ডার ট্র্যাক ও রিটার্ন | কৃষিসেবা",
+  title: "অর্ডার ট্র্যাক ও রিটার্ন | চাষঘর",
   description:
-    "অর্ডার নম্বর ও মোবাইল নম্বর দিয়ে আপনার কৃষিসেবা অর্ডারের সর্বশেষ অবস্থা জানুন অথবা রিটার্ন ও এক্সচেঞ্জ অনুরোধ করুন।",
+    "অর্ডার নম্বর ও মোবাইল নম্বর দিয়ে আপনার চাষঘর অর্ডারের সর্বশেষ অবস্থা জানুন অথবা রিটার্ন ও এক্সচেঞ্জ অনুরোধ করুন।",
 };
 
 export default async function TrackOrderPage() {

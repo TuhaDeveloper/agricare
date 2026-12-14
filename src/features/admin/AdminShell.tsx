@@ -135,7 +135,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   const meta = ROUTE_TITLES[pathname] ?? {
     title: "Admin Panel",
-    subtitle: "KrishiSheva Operations",
+    subtitle: "ChashGhor Operations",
   };
 
   async function handleLogout() {
@@ -151,7 +151,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <Sprout className="h-4.5 w-4.5" aria-hidden="true" />
           </span>
           <span className="text-base font-bold tracking-tight text-foreground">
-            KrishiSheva
+            ChashGhor
           </span>
         </Link>
         <span className="rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-bold text-primary">

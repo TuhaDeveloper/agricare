@@ -34,7 +34,7 @@ interface CartContextValue {
   clearCart: () => void;
 }
 
-const STORAGE_KEY = "krishisheva_cart_v1";
+const STORAGE_KEY = "chashghor_cart_v1";
 const EMPTY_CART: CartItem[] = [];
 const listeners = new Set<() => void>();
 let cachedRaw: string | null = null;

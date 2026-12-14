@@ -22,7 +22,7 @@ export function SiteFooter({ categories, settings }: SiteFooterProps) {
       : SITE_CONFIG.footerShopLinks;
 
   const address = settings?.support_address || "মিরপুর-২, ঢাকা-১২১৬";
-  const email = settings?.support_email || "support@krishisheva.example";
+  const email = settings?.support_email || "support@chashghor.com";
   const phone = settings?.support_phone || "+৮৮০ ১৭০০-০০০০০০";
 
   return (

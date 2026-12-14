@@ -4,7 +4,7 @@ import { getProducts, getPublishedGuides } from "@/lib/api";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl =
     process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "") ||
-    "https://krishisheva.example";
+    "https://chashghor.com";
 
   const [{ items: products }, { items: guides }] = await Promise.all([
     getProducts(),

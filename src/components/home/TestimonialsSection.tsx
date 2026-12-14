@@ -48,7 +48,7 @@ export function TestimonialsSection({
             ছাদবাগানীদের অভিজ্ঞতা
           </h2>
           <p className="text-sm text-foreground-muted sm:text-base">
-            ঢাকা ও সারা দেশের বাগানপ্রেমীরা কীভাবে কৃষিসেবা ব্যবহার করছেন।
+            ঢাকা ও সারা দেশের বাগানপ্রেমীরা কীভাবে চাষঘর ব্যবহার করছেন।
           </p>
         </div>
 

@@ -5,7 +5,7 @@ import { Container } from "@/components/ui/Container";
 
 export const metadata: Metadata = {
   title: "সহায়তা ও যোগাযোগ",
-  description: "ডেলিভারি, রিটার্ন নীতি এবং কৃষিসেবা সহায়তা ও যোগাযোগের তথ্য।",
+  description: "ডেলিভারি, রিটার্ন নীতি এবং চাষঘর সহায়তা ও যোগাযোগের তথ্য।",
 };
 
 export default function SupportPage() {
@@ -33,7 +33,7 @@ export default function SupportPage() {
           <section id="contact" className="rounded-xl border border-border bg-surface p-5 sm:p-6">
             <h2 className="text-xl font-bold text-foreground">যোগাযোগ</h2>
             <p className="mt-2 text-base text-foreground-muted">
-              সহায়তা ও অর্ডার সংক্রান্ত প্রশ্নের জন্য ইমেইল করুন: support@krishisheva.example
+              সহায়তা ও অর্ডার সংক্রান্ত প্রশ্নের জন্য ইমেইল করুন: support@chashghor.com
             </p>
           </section>
         </Container>

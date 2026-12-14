@@ -6,7 +6,7 @@ interface BrandLogoProps {
 }
 
 /**
- * KrishiSheva brand mark and wordmark.
+ * ChashGhor brand mark and wordmark.
  */
 export function BrandLogo({ inverted = false }: BrandLogoProps) {
   return (

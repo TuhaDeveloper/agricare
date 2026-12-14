@@ -5,7 +5,7 @@ import { Container } from "@/components/ui/Container";
 
 export const metadata: Metadata = {
   title: "গোপনীয়তা নীতি",
-  description: "কৃষিসেবা প্ল্যাটফর্মে পাতার ছবি ও ব্যবহারকারীর তথ্যের গোপনীয়তা নীতি।",
+  description: "চাষঘর প্ল্যাটফর্মে পাতার ছবি ও ব্যবহারকারীর তথ্যের গোপনীয়তা নীতি।",
 };
 
 export default function PrivacyPage() {

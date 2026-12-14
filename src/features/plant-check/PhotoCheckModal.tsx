@@ -233,7 +233,7 @@ export function PhotoCheckModal({
       id: prod.id,
       slug: prod.slug,
       sku: prod.id,
-      brand: "কৃষিসেবা",
+      brand: "চাষঘর",
       name: prod.name,
       categorySlug: "care-kits",
       cropTypes: ["ছাদবাগান"],
