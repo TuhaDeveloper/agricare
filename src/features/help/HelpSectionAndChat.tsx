@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MessageCircle, RotateCcw, Send, Sprout, X } from "lucide-react";
+import { MessageCircle, RotateCcw, Send, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
 interface ChatLink {
@@ -188,6 +189,17 @@ export function HelpSectionAndChat() {
     void sendChatMessage(draft, activeIntent);
   }
 
+  // Lock background scroll on mobile when chat sheet is open
+  useEffect(() => {
+    if (!chatOpen) return;
+    const isMobile = window.matchMedia("(max-width: 639px)").matches;
+    if (!isMobile) return;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [chatOpen]);
+
   if (pathname?.startsWith("/admin")) {
     return null;
   }
@@ -219,16 +231,38 @@ export function HelpSectionAndChat() {
       ) : null}
 
       {chatOpen ? (
-        <div
-          role="dialog"
-          aria-modal="false"
-          aria-labelledby={drawerTitleId}
-          className="fixed right-4 bottom-4 z-50 flex w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl sm:right-6 sm:bottom-6"
-        >
-          <div className="flex items-center justify-between border-b border-border bg-primary px-4 py-3 text-on-primary">
+        <>
+          {/* Mobile-only backdrop */}
+          <div
+            className="fixed inset-0 z-40 bg-foreground/40 backdrop-blur-[2px] sm:hidden"
+            aria-hidden="true"
+            onClick={() => {
+              setChatOpen(false);
+              launcherRef.current?.focus();
+            }}
+          />
+
+          <div
+            role="dialog"
+            aria-modal="false"
+            aria-labelledby={drawerTitleId}
+            className="fixed inset-x-0 bottom-0 z-50 flex h-[82dvh] max-h-[82dvh] w-full flex-col overflow-hidden rounded-t-3xl border-t border-border bg-surface shadow-2xl sm:inset-auto sm:right-6 sm:bottom-6 sm:h-[520px] sm:max-h-[calc(100dvh-3rem)] sm:w-[370px] sm:rounded-2xl sm:border"
+          >
+            {/* Mobile Drag Handle */}
+            <div className="flex justify-center bg-primary pt-2 sm:hidden" aria-hidden="true">
+              <span className="h-1 w-10 rounded-full bg-white/30" />
+            </div>
+
+            <div className="flex shrink-0 items-center justify-between border-b border-border bg-primary px-4 py-3 text-on-primary">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-on-primary/15 text-on-primary">
-                <Sprout className="h-4 w-4" aria-hidden="true" />
+              <span className="relative inline-flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-0.5 shadow-xs">
+                <Image
+                  src="/images/chashghorlogo.png"
+                  alt=""
+                  width={32}
+                  height={32}
+                  className="h-full w-full scale-115 object-contain"
+                />
               </span>
               <div>
                 <h2 id={drawerTitleId} className="text-sm font-bold leading-tight text-on-primary">
@@ -266,7 +300,7 @@ export function HelpSectionAndChat() {
           </div>
 
           {messages.length <= 2 ? (
-            <div className="flex flex-wrap gap-1.5 border-b border-border bg-background/70 px-3.5 py-2.5">
+            <div className="flex shrink-0 flex-nowrap items-center gap-1.5 overflow-x-auto border-b border-border bg-[#FAF8F3] px-3.5 py-2.5 [scrollbar-width:none] sm:flex-wrap [&::-webkit-scrollbar]:hidden">
               {QUICK_INTENTS.map((item) => {
                 const selected = activeIntent === item.intent;
                 return (
@@ -276,7 +310,7 @@ export function HelpSectionAndChat() {
                     disabled={isSending}
                     onClick={() => handleSelectTopic(item)}
                     aria-pressed={selected}
-                    className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors disabled:opacity-50 ${
+                    className={`shrink-0 cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors disabled:opacity-50 ${
                       selected
                         ? "border-primary bg-primary text-on-primary"
                         : "border-border bg-surface text-primary hover:border-primary/40 hover:bg-surface-muted"
@@ -289,7 +323,7 @@ export function HelpSectionAndChat() {
             </div>
           ) : null}
 
-          <div className="flex h-80 flex-col gap-2.5 overflow-y-auto px-3.5 py-3.5 [scrollbar-width:thin] sm:h-96">
+          <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-3.5 py-3.5 [scrollbar-width:thin]">
             {messages.map((msg) => (
               <div
                 key={msg.id}
@@ -331,12 +365,12 @@ export function HelpSectionAndChat() {
 
           <form
             onSubmit={handleSend}
-            className="border-t border-border bg-surface p-3"
+            className="shrink-0 border-t border-border bg-surface px-3 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
           >
             <label htmlFor="support-chat-input" className="sr-only">
               আপনার প্রশ্ন লিখুন
             </label>
-            <div className="flex items-center gap-1.5 rounded-xl border border-border bg-background p-1 transition-all focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+            <div className="flex items-center gap-1.5 rounded-full border border-border bg-surface-tint p-1 pl-3.5 transition-all focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">
               <input
                 id="support-chat-input"
                 ref={inputRef}
@@ -347,19 +381,20 @@ export function HelpSectionAndChat() {
                   QUICK_INTENTS.find((item) => item.intent === activeIntent)
                     ?.placeholder ?? "আপনার যেকোনো প্রশ্ন লিখুন..."
                 }
-                className="min-h-9 flex-1 bg-transparent px-2.5 text-sm text-foreground outline-none placeholder:text-foreground-muted"
+                className="min-h-9.5 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-foreground-muted sm:text-sm"
               />
               <button
                 type="submit"
                 disabled={isSending || !draft.trim()}
                 aria-label="পাঠান"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40"
+                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-40"
               >
                 <Send className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </form>
         </div>
+        </>
       ) : null}
     </>
   );

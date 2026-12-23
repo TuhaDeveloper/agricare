@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Container } from "@/components/ui/Container";
+import { usePhotoScan } from "@/features/plant-check/PhotoScanProvider";
 import { SITE_CONFIG } from "@/lib/site-config";
 import type { ProductCategory } from "@/types/content";
 
@@ -11,10 +14,12 @@ interface SiteFooterProps {
 
 /**
  * Compact deep forest-green footer matching the ChashGhor homepage design.
+ * Accepts dynamic backend `settings.logo_url` when configured.
  */
 export function SiteFooter({ categories, settings }: SiteFooterProps) {
   void categories;
-  void settings;
+  const { openScanModal } = usePhotoScan();
+  const logoUrl = settings?.logo_url?.trim() || undefined;
 
   return (
     <footer className="mt-auto bg-[#163829] text-on-primary">
@@ -23,7 +28,7 @@ export function SiteFooter({ categories, settings }: SiteFooterProps) {
           {/* Left: Brand & Tagline */}
           <div className="space-y-1.5">
             <Link href="/" className="inline-block rounded-lg">
-              <BrandLogo inverted />
+              <BrandLogo inverted logoUrl={logoUrl} />
             </Link>
             <p className="text-xs text-on-primary/75 sm:text-sm">
               চাষঘর - আপনার ছাদ বাগানের বিশ্বস্ত সহযোগী।
@@ -47,12 +52,13 @@ export function SiteFooter({ categories, settings }: SiteFooterProps) {
             >
               পণ্যসমূহ
             </Link>
-            <Link
-              href="/#plant-check-banner"
-              className="transition-colors hover:text-on-primary hover:underline underline-offset-4"
+            <button
+              type="button"
+              onClick={(e) => openScanModal(e.currentTarget)}
+              className="cursor-pointer transition-colors hover:text-on-primary hover:underline underline-offset-4"
             >
               রোগ নির্ণয়
-            </Link>
+            </button>
             <Link
               href="/support#contact"
               className="transition-colors hover:text-on-primary hover:underline underline-offset-4"

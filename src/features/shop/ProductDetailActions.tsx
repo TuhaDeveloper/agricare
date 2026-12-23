@@ -275,7 +275,15 @@ export function ProductDetailActions({ product }: ProductDetailActionsProps) {
         </div>
         <div className="flex items-center gap-2.5">
           <Phone className="h-4 w-4 shrink-0 text-[#B88424]" aria-hidden="true" />
-          <span>বাগান বিশেষজ্ঞের পরামর্শ: ০১৭১১-০০০০০০</span>
+          <span>
+            বাগান বিশেষজ্ঞের পরামর্শ:{" "}
+            <a
+              href="tel:+8801986934584"
+              className="font-semibold text-foreground underline-offset-2 hover:text-primary hover:underline"
+            >
+              ০১৯৮৬-৯৩৪৫৮৪
+            </a>
+          </span>
         </div>
       </div>
     </div>

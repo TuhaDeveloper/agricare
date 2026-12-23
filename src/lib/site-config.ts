@@ -7,6 +7,14 @@ export const SITE_CONFIG = {
   brandName: "চাষঘর",
   brandTagline: "আপনার শখের বাগানের যত্নে, সবকিছু এক জায়গায়।",
   copyright: "© ২০২৬ চাষঘর। সর্বস্বত্ব সংরক্ষিত।",
+  contact: {
+    email: "jahid2005tuha@gmail.com",
+    phoneRaw: "+8801986934584",
+    phoneDisplay: "০১৯৮৬-৯৩৪৫৮৪",
+    phoneIntl: "+880 1986-934584",
+    locationBn: "মহাখালী, ঢাকা",
+    locationEn: "Mohakhali, Dhaka",
+  },
   navItems: [
     { label: "হোম", href: "/" },
     { label: "শপ", href: "/shop" },

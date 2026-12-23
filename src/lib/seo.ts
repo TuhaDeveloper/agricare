@@ -27,12 +27,21 @@ export function buildOrganizationSchema() {
     url,
     logo: `${url}/images/chashghorlogo.png`,
     description: SITE_CONFIG.brandTagline,
+    email: SITE_CONFIG.contact.email,
+    telephone: SITE_CONFIG.contact.phoneRaw,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: SITE_CONFIG.contact.locationEn,
+      addressCountry: "BD",
+    },
     areaServed: {
       "@type": "Country",
       name: "Bangladesh",
     },
     contactPoint: {
       "@type": "ContactPoint",
+      telephone: SITE_CONFIG.contact.phoneRaw,
+      email: SITE_CONFIG.contact.email,
       contactType: "customer service",
       areaServed: "BD",
       availableLanguage: ["Bengali", "English"],

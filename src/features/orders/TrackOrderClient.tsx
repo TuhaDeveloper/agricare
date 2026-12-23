@@ -1,18 +1,21 @@
 "use client";
 
+import Link from "next/link";
 import {
   AlertCircle,
+  Check,
   CheckCircle2,
   Loader2,
   Package,
+  Phone,
   RefreshCw,
   Search,
   Truck,
 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { Button } from "@/components/ui/Button";
 import { formatBdtPrice, toBengaliNumber } from "@/lib/format";
+import { SITE_CONFIG } from "@/lib/site-config";
 
 interface TrackedOrderItem {
   id: string;
@@ -53,8 +56,8 @@ const STATUS_STEPS = [
   { key: "pending", label: "অর্ডার গৃহীত" },
   { key: "confirmed", label: "নিশ্চিত" },
   { key: "packed", label: "প্যাকেজিং" },
-  { key: "shipped", label: "কুরিয়ারে পাঠানো হয়েছে" },
-  { key: "delivered", label: "ডেলিভারি সম্পন্ন" },
+  { key: "shipped", label: "কুরিয়ারে পাঠানো" },
+  { key: "delivered", label: "সম্পন্ন" },
 ] as const;
 
 const STATUS_LABELS: Record<string, string> = {
@@ -187,16 +190,17 @@ export function TrackOrderClient() {
     : -1;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
+      {/* Tracking Search Card */}
       <form
         onSubmit={handleSearch}
-        className="rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6"
+        className="rounded-2xl border border-border bg-surface p-5 shadow-[0_2px_12px_rgba(24,44,34,0.03)] sm:p-6"
       >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-end">
-          <div className="sm:col-span-5">
+        <div className="flex flex-col gap-4 md:flex-row md:items-end">
+          <div className="min-w-0 flex-1">
             <label
               htmlFor="track-order-number"
-              className="mb-1.5 block text-sm font-semibold text-foreground"
+              className="mb-1.5 block text-xs font-bold text-foreground sm:text-sm"
             >
               অর্ডার নম্বর
             </label>
@@ -205,15 +209,15 @@ export function TrackOrderClient() {
               type="text"
               value={orderNumber}
               onChange={(e) => setOrderNumber(e.target.value)}
-              placeholder="যেমন: KS-20260410-1234"
-              className="h-11 w-full rounded-xl border border-border bg-background px-3.5 text-sm text-foreground placeholder:text-foreground-muted"
+              placeholder="যেমন: CG-20261223-1234"
+              className="h-11 w-full rounded-xl border border-border bg-surface-tint px-4 text-sm text-foreground placeholder:text-foreground-muted focus:border-primary/50 focus:outline-none"
             />
           </div>
 
-          <div className="sm:col-span-5">
+          <div className="min-w-0 flex-1">
             <label
               htmlFor="track-order-phone"
-              className="mb-1.5 block text-sm font-semibold text-foreground"
+              className="mb-1.5 block text-xs font-bold text-foreground sm:text-sm"
             >
               মোবাইল নম্বর
             </label>
@@ -222,32 +226,29 @@ export function TrackOrderClient() {
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="017XXXXXXXX"
-              className="h-11 w-full rounded-xl border border-border bg-background px-3.5 text-sm text-foreground placeholder:text-foreground-muted"
+              placeholder="01XXXXXXXXX"
+              className="h-11 w-full rounded-xl border border-border bg-surface-tint px-4 text-sm text-foreground placeholder:text-foreground-muted focus:border-primary/50 focus:outline-none"
             />
           </div>
 
-          <div className="sm:col-span-2">
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={isLoading}
-              className="h-11 w-full rounded-xl"
-            >
-              {isLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              ) : (
-                <Search className="h-4 w-4" aria-hidden="true" />
-              )}
-              <span>খুঁজুন</span>
-            </Button>
-          </div>
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-7 text-sm font-bold text-on-primary shadow-xs transition-all hover:bg-primary-hover active:scale-95 disabled:opacity-50 md:w-auto"
+          >
+            {isLoading ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <Search className="h-4 w-4" aria-hidden="true" />
+            )}
+            <span>ট্র্যাক করুন</span>
+          </button>
         </div>
 
         {errorMessage ? (
           <p
             role="alert"
-            className="mt-4 flex items-center gap-2 rounded-xl border border-danger/30 bg-danger/5 px-3.5 py-2.5 text-sm text-danger"
+            className="mt-4 flex items-center gap-2 rounded-xl border border-danger/30 bg-red-50 px-4 py-2.5 text-xs font-medium text-danger sm:text-sm"
           >
             <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{errorMessage}</span>
@@ -255,42 +256,80 @@ export function TrackOrderClient() {
         ) : null}
       </form>
 
-      {order ? (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-7">
-            <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+      {/* Helpful Empty Guide Strip when no order searched yet */}
+      {!order ? (
+        <div className="flex flex-col gap-4 rounded-2xl border border-[#EDE3CE] bg-[#FBF7EE] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="space-y-1">
+            <h2 className="text-sm font-extrabold text-foreground sm:text-base">
+              অর্ডার নম্বর খুঁজে পাচ্ছেন না?
+            </h2>
+            <p className="text-xs leading-relaxed text-foreground-muted sm:text-sm">
+              অর্ডার নিশ্চিত করার পর SMS বা ইমেইলে পাঠানো অর্ডার নম্বর এবং আপনার মোবাইল নম্বর দিয়ে ট্র্যাক করুন।
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <a
+              href={`tel:${SITE_CONFIG.contact.phoneRaw}`}
+              className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-[#E0D4B9] bg-surface px-4 text-xs font-bold text-foreground transition-colors hover:border-primary/40 hover:text-primary sm:text-sm"
+            >
+              <Phone className="h-4 w-4 text-[#B88424]" aria-hidden="true" />
+              <span>{SITE_CONFIG.contact.phoneDisplay}</span>
+            </a>
+            <Link
+              href="/support"
+              className="inline-flex h-10 shrink-0 items-center rounded-full bg-primary px-4 text-xs font-bold text-on-primary transition-colors hover:bg-primary-hover sm:text-sm"
+            >
+              সহায়তা কেন্দ্র
+            </Link>
+          </div>
+        </div>
+      ) : (
+        /* Order Found Result Layout (bulletproof flex-row on lg+) */
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+          {/* Left Column: Status + Items */}
+          <div className="min-w-0 flex-1 space-y-5">
+            <section className="rounded-2xl border border-border bg-surface p-5 shadow-[0_2px_10px_rgba(24,44,34,0.03)] sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
                 <div>
                   <p className="text-xs text-foreground-muted">অর্ডার নম্বর</p>
-                  <h2 className="text-lg font-bold text-foreground">
+                  <h2 className="text-lg font-extrabold text-foreground sm:text-xl">
                     {order.orderNumber}
                   </h2>
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-3 py-1 text-xs font-semibold text-primary">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF4ED] px-3.5 py-1 text-xs font-bold text-primary">
                   <Truck className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{STATUS_LABELS[order.status] ?? order.status}</span>
                 </span>
               </div>
 
               {order.status !== "cancelled" && order.status !== "returned" ? (
-                <ol className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
+                <ol className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
                   {STATUS_STEPS.map((step, index) => {
                     const completed = activeStepIndex >= index;
                     return (
                       <li
                         key={step.key}
-                        className={`rounded-xl border px-3 py-2.5 text-center text-xs font-medium ${
+                        className={`flex flex-col items-center rounded-xl border px-2.5 py-3 text-center text-xs font-semibold transition-colors ${
                           completed
-                            ? "border-primary/40 bg-surface-muted text-primary"
-                            : "border-border bg-background text-foreground-muted"
+                            ? "border-primary/40 bg-[#EAF4ED]/80 text-primary"
+                            : "border-border bg-surface-tint text-foreground-muted"
                         }`}
                       >
-                        <span className="block font-bold">
-                          {toBengaliNumber(index + 1)}
+                        <span
+                          className={`mb-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold ${
+                            completed
+                              ? "bg-primary text-white"
+                              : "border border-border bg-surface text-foreground-muted"
+                          }`}
+                        >
+                          {completed ? (
+                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            toBengaliNumber(index + 1)
+                          )}
                         </span>
-                        <span className="mt-0.5 block leading-snug">
-                          {step.label}
-                        </span>
+                        <span className="leading-snug">{step.label}</span>
                       </li>
                     );
                   })}
@@ -300,7 +339,7 @@ export function TrackOrderClient() {
               <dl className="mt-5 grid grid-cols-1 gap-3 border-t border-border pt-4 text-sm sm:grid-cols-2">
                 <div>
                   <dt className="text-xs text-foreground-muted">গ্রাহক</dt>
-                  <dd className="font-semibold text-foreground">
+                  <dd className="font-bold text-foreground">
                     {order.customerName}
                   </dd>
                 </div>
@@ -321,16 +360,16 @@ export function TrackOrderClient() {
                 ) : null}
                 <div>
                   <dt className="text-xs text-foreground-muted">মোট মূল্য</dt>
-                  <dd className="font-bold text-primary">
+                  <dd className="text-base font-extrabold text-primary">
                     {formatBdtPrice(order.totalBdt)}
                   </dd>
                 </div>
               </dl>
             </section>
 
-            <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
-              <h3 className="flex items-center gap-2 text-base font-bold text-foreground">
-                <Package className="h-4 w-4 text-primary" aria-hidden="true" />
+            <section className="rounded-2xl border border-border bg-surface p-5 shadow-[0_2px_10px_rgba(24,44,34,0.03)] sm:p-6">
+              <h3 className="flex items-center gap-2 text-base font-extrabold text-foreground">
+                <Package className="h-4.5 w-4.5 text-primary" aria-hidden="true" />
                 <span>অর্ডারকৃত পণ্যসমূহ</span>
               </h3>
               <ul className="mt-4 divide-y divide-border">
@@ -340,7 +379,7 @@ export function TrackOrderClient() {
                     className="flex items-center justify-between gap-3 py-3 text-sm"
                   >
                     <div>
-                      <p className="font-semibold text-foreground">
+                      <p className="font-bold text-foreground">
                         {item.productName}
                       </p>
                       <p className="text-xs text-foreground-muted">
@@ -349,7 +388,7 @@ export function TrackOrderClient() {
                         {formatBdtPrice(item.unitPriceBdt)}
                       </p>
                     </div>
-                    <span className="font-semibold text-foreground">
+                    <span className="font-bold text-foreground">
                       {formatBdtPrice(item.lineTotalBdt)}
                     </span>
                   </li>
@@ -358,10 +397,11 @@ export function TrackOrderClient() {
             </section>
           </div>
 
-          <div className="space-y-6 lg:col-span-5">
-            <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
-              <h3 className="flex items-center gap-2 text-base font-bold text-foreground">
-                <RefreshCw className="h-4 w-4 text-primary" aria-hidden="true" />
+          {/* Right Column: Return / Exchange Form */}
+          <div className="w-full lg:w-96 lg:shrink-0">
+            <section className="rounded-2xl border border-border bg-surface p-5 shadow-[0_2px_10px_rgba(24,44,34,0.03)] sm:p-6">
+              <h3 className="flex items-center gap-2 text-base font-extrabold text-foreground">
+                <RefreshCw className="h-4.5 w-4.5 text-primary" aria-hidden="true" />
                 <span>রিটার্ন বা এক্সচেঞ্জ অনুরোধ</span>
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-foreground-muted">
@@ -373,10 +413,10 @@ export function TrackOrderClient() {
                   <button
                     type="button"
                     onClick={() => setReturnType("return")}
-                    className={`rounded-xl border px-3 py-2 text-sm font-semibold transition-colors ${
+                    className={`cursor-pointer rounded-full border px-3 py-2 text-xs font-bold transition-colors sm:text-sm ${
                       returnType === "return"
-                        ? "border-primary bg-surface-muted text-primary"
-                        : "border-border bg-background text-foreground"
+                        ? "border-primary bg-primary text-on-primary"
+                        : "border-border bg-surface-tint text-foreground hover:border-primary/40"
                     }`}
                   >
                     রিটার্ন
@@ -384,10 +424,10 @@ export function TrackOrderClient() {
                   <button
                     type="button"
                     onClick={() => setReturnType("exchange")}
-                    className={`rounded-xl border px-3 py-2 text-sm font-semibold transition-colors ${
+                    className={`cursor-pointer rounded-full border px-3 py-2 text-xs font-bold transition-colors sm:text-sm ${
                       returnType === "exchange"
-                        ? "border-primary bg-surface-muted text-primary"
-                        : "border-border bg-background text-foreground"
+                        ? "border-primary bg-primary text-on-primary"
+                        : "border-border bg-surface-tint text-foreground hover:border-primary/40"
                     }`}
                   >
                     এক্সচেঞ্জ
@@ -397,7 +437,7 @@ export function TrackOrderClient() {
                 <div>
                   <label
                     htmlFor="return-reason"
-                    className="mb-1.5 block text-xs font-semibold text-foreground"
+                    className="mb-1.5 block text-xs font-bold text-foreground"
                   >
                     কারণ লিখুন
                   </label>
@@ -407,25 +447,24 @@ export function TrackOrderClient() {
                     value={returnReason}
                     onChange={(e) => setReturnReason(e.target.value)}
                     placeholder="যেমন: পণ্যের মাপ পরিবর্তন করতে চাই বা প্যাকেট ক্ষতিগ্রস্ত হয়েছে"
-                    className="w-full rounded-xl border border-border bg-background p-3 text-sm text-foreground placeholder:text-foreground-muted"
+                    className="w-full rounded-xl border border-border bg-surface-tint p-3 text-sm text-foreground placeholder:text-foreground-muted focus:border-primary/50 focus:outline-none"
                   />
                 </div>
 
-                <Button
+                <button
                   type="submit"
-                  variant="primary"
                   disabled={isSubmittingReturn}
-                  className="w-full rounded-xl"
+                  className="inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-full bg-primary text-sm font-bold text-on-primary shadow-xs transition-colors hover:bg-primary-hover disabled:opacity-50"
                 >
                   {isSubmittingReturn ? "পাঠানো হচ্ছে..." : "অনুরোধ জমা দিন"}
-                </Button>
+                </button>
 
                 {returnFeedback ? (
                   <p
-                    className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs ${
+                    className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold ${
                       returnFeedback.type === "success"
-                        ? "border-primary/30 bg-surface-muted text-primary"
-                        : "border-danger/30 bg-danger/5 text-danger"
+                        ? "border-primary/30 bg-[#EAF4ED] text-primary"
+                        : "border-danger/30 bg-red-50 text-danger"
                     }`}
                   >
                     {returnFeedback.type === "success" ? (
@@ -447,9 +486,9 @@ export function TrackOrderClient() {
                     {order.returns.map((ret) => (
                       <li
                         key={ret.id}
-                        className="rounded-xl border border-border bg-background p-3 text-xs"
+                        className="rounded-xl border border-border bg-surface-tint p-3 text-xs"
                       >
-                        <div className="flex items-center justify-between font-semibold text-foreground">
+                        <div className="flex items-center justify-between font-bold text-foreground">
                           <span>
                             {ret.returnType === "exchange" ? "এক্সচেঞ্জ" : "রিটার্ন"}
                           </span>
@@ -466,7 +505,7 @@ export function TrackOrderClient() {
             </section>
           </div>
         </div>
-      ) : null}
+      )}
     </div>
   );
 }
