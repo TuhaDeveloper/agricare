@@ -1,6 +1,8 @@
 import { Plus } from "lucide-react";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { Container } from "@/components/ui/Container";
 import type { StorefrontFaq } from "@/lib/api";
+import { buildFaqSchema } from "@/lib/seo";
 
 const FALLBACK_FAQS: StorefrontFaq[] = [
   {
@@ -40,6 +42,7 @@ export function FaqSection({ faqs }: { faqs?: StorefrontFaq[] }) {
       aria-labelledby="faq-heading"
       className="bg-background pt-8 pb-14 sm:pt-10 sm:pb-16 lg:pb-20"
     >
+      <JsonLd data={buildFaqSchema(list)} />
       <Container>
         <div className="mb-6 space-y-0.5 sm:mb-7">
           <p className="text-xs font-semibold text-accent-warm sm:text-[13px]">

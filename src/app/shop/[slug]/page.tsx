@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { ArrowLeft, ArrowRight, MessageSquare, Star } from "lucide-react";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { Container } from "@/components/ui/Container";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { ProductDetailActions } from "@/features/shop/ProductDetailActions";
@@ -17,6 +18,11 @@ import {
   getPublishedGuides,
 } from "@/lib/api";
 import { toBengaliNumber } from "@/lib/format";
+import {
+  absoluteUrl,
+  buildBreadcrumbSchema,
+  buildProductSchema,
+} from "@/lib/seo";
 
 interface ProductDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -35,9 +41,27 @@ export async function generateMetadata({
   if (!product) {
     return { title: "পণ্য পাওয়া যায়নি" };
   }
+  const canonicalPath = `/shop/${product.slug}`;
+  const ogImage = absoluteUrl(product.imageUrl);
   return {
     title: product.name,
     description: product.shortDescription,
+    alternates: {
+      canonical: canonicalPath,
+    },
+    openGraph: {
+      type: "website",
+      url: absoluteUrl(canonicalPath),
+      title: `${product.name} | চাষঘর`,
+      description: product.shortDescription,
+      images: [{ url: ogImage, alt: product.imageAlt }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${product.name} | চাষঘর`,
+      description: product.shortDescription,
+      images: [ogImage],
+    },
   };
 }
 
@@ -74,8 +98,19 @@ async function ProductDetailContent({ params }: ProductDetailPageProps) {
       )
     : 0;
 
+  const breadcrumbItems = [
+    { name: "হোম", path: "/" },
+    { name: "শপ", path: "/shop" },
+    ...(category
+      ? [{ name: category.name, path: `/shop?category=${category.slug}` }]
+      : []),
+    { name: product.name, path: `/shop/${product.slug}` },
+  ];
+
   return (
     <Container className="space-y-6 py-5 sm:space-y-8 sm:py-7">
+      <JsonLd data={buildProductSchema(product)} />
+      <JsonLd data={buildBreadcrumbSchema(breadcrumbItems)} />
       {/* Top Back Link matching reference */}
       <Link
         href="/shop"

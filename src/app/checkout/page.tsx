@@ -7,6 +7,10 @@ import { CheckoutForm } from "@/features/checkout/CheckoutForm";
 export const metadata: Metadata = {
   title: "চেকআউট",
   description: "ক্যাশ অন ডেলিভারি (COD) অর্ডার সম্পন্ন করুন।",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function CheckoutPage() {

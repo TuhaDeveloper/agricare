@@ -6,9 +6,15 @@ import { Suspense } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock } from "lucide-react";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { Container } from "@/components/ui/Container";
 import { getPublishedGuideBySlug, getPublishedGuides } from "@/lib/api";
 import { formatBengaliDate, toBengaliNumber } from "@/lib/format";
+import {
+  absoluteUrl,
+  buildArticleSchema,
+  buildBreadcrumbSchema,
+} from "@/lib/seo";
 
 interface GuideDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -27,9 +33,28 @@ export async function generateMetadata({
   if (!guide) {
     return { title: "গাইড পাওয়া যায়নি" };
   }
+  const canonicalPath = `/guides/${guide.slug}`;
+  const ogImage = absoluteUrl(guide.imageUrl);
   return {
     title: guide.title,
     description: guide.summary,
+    alternates: {
+      canonical: canonicalPath,
+    },
+    openGraph: {
+      type: "article",
+      url: absoluteUrl(canonicalPath),
+      title: `${guide.title} | চাষঘর`,
+      description: guide.summary,
+      publishedTime: guide.publishedAt,
+      images: [{ url: ogImage, alt: guide.imageAlt }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${guide.title} | চাষঘর`,
+      description: guide.summary,
+      images: [ogImage],
+    },
   };
 }
 
@@ -48,8 +73,16 @@ async function GuideDetailContent({ params }: GuideDetailPageProps) {
     .filter((item) => item.id !== guide.id)
     .slice(0, 2);
 
+  const breadcrumbItems = [
+    { name: "হোম", path: "/" },
+    { name: "বাগান গাইড", path: "/guides" },
+    { name: guide.title, path: `/guides/${guide.slug}` },
+  ];
+
   return (
     <Container className="max-w-4xl space-y-6 sm:space-y-8">
+      <JsonLd data={buildArticleSchema(guide)} />
+      <JsonLd data={buildBreadcrumbSchema(breadcrumbItems)} />
       <Link
         href="/guides"
         className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:text-primary sm:text-sm"

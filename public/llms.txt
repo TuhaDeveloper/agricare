@@ -1,0 +1,24 @@
+# চাষঘর (ChashGhor)
+
+> বাংলাদেশের ছাদবাগান, বারান্দার বাগান ও ঘরোয়া চাষের জন্য AI-সহায়ক গাছের রোগ নির্ণয়, বাংলা কৃষি গাইড এবং খাঁটি বাগান পণ্যের বিশ্বস্ত অনলাইন শপ।
+
+ChashGhor is a Bangladesh-based rooftop and indoor gardening platform in Bengali offering free AI-assisted leaf disease diagnosis, practical Bangla gardening guides, and nationwide Cash on Delivery (COD) garden supplies.
+
+## Core Services
+- **ফ্রি AI গাছের রোগ নির্ণয় (AI Plant Disease Diagnosis)**: পাতার ছবি আপলোড করে সম্ভাব্য সমস্যা, কারণ, প্রাথমিক করণীয় ও প্রয়োজনীয় পণ্যের পরামর্শ পাওয়া যায়।
+- **অনলাইন বাগান শপ (`/shop`)**: মাটির ও সিরামিক টব, খাঁটি ভার্মি কম্পোস্ট, রেডি জৈব পটিং মিক্স, বাগানের সরঞ্জাম, নিম অয়েল স্প্রে, বীজ, চারা ও ইনডোর প্ল্যান্ট।
+- **ক্যাশ অন ডেলিভারি (COD)**: ঢাকা সিটিতে ২৪–৪৮ ঘণ্টায় (৳ ৬০) এবং ঢাকার বাইরে ২–৪ কার্যদিবসে (৳ ১২০) ডেলিভারি।
+
+## Key Pages
+- Home: https://chashghor.com/
+- Shop (All Products): https://chashghor.com/shop
+- Categories: https://chashghor.com/categories
+- Gardening Guides & Tips (Bangla): https://chashghor.com/guides
+- Agriculture Updates: https://chashghor.com/updates
+- Track Order: https://chashghor.com/track-order
+- Support & Delivery Info: https://chashghor.com/support
+
+## Frequently Asked Questions
+- **গাছের রোগ নির্ণয় সেবাটি কি বিনামূল্যে?** হ্যাঁ, পাতার ছবি আপলোড করে সম্ভাব্য রোগ শনাক্তকরণ ও প্রাথমিক করণীয় জানা সম্পূর্ণ বিনামূল্যে।
+- **ডেলিভারি সময় ও খরচ কত?** ঢাকা সিটির ভেতরে ২৪–৪৮ ঘণ্টায় ৳ ৬০ এবং ঢাকার বাইরে ২–৪ কার্যদিবসে ৳ ১২০।
+- **ক্যাশ অন ডেলিভারি কি আছে?** হ্যাঁ, পণ্য হাতে পেয়ে যাচাই করে মূল্য পরিশোধ করা যায়।

@@ -1,4 +1,4 @@
-import { Sprout } from "lucide-react";
+import Image from "next/image";
 import { SITE_CONFIG } from "@/lib/site-config";
 
 interface BrandLogoProps {
@@ -6,20 +6,31 @@ interface BrandLogoProps {
 }
 
 /**
- * ChashGhor brand mark and wordmark.
+ * ChashGhor official logo mark and wordmark.
  */
 export function BrandLogo({ inverted = false }: BrandLogoProps) {
   return (
     <span className="inline-flex items-center gap-2 font-bold tracking-tight">
       <span
-        className={`inline-flex h-8 w-8 items-center justify-center rounded-full ${
-          inverted ? "bg-on-primary/15 text-on-primary" : "bg-primary/10 text-primary"
+        className={`relative inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full ${
+          inverted ? "bg-white p-0.5 shadow-xs" : "bg-transparent"
         }`}
         aria-hidden="true"
       >
-        <Sprout className="h-5 w-5" strokeWidth={2.2} />
+        <Image
+          src="/images/chashghorlogo.png"
+          alt=""
+          width={36}
+          height={36}
+          priority
+          className="h-full w-full scale-115 object-contain"
+        />
       </span>
-      <span className={`text-xl font-extrabold ${inverted ? "text-on-primary" : "text-primary"}`}>
+      <span
+        className={`text-xl font-extrabold ${
+          inverted ? "text-on-primary" : "text-primary"
+        }`}
+      >
         {SITE_CONFIG.brandName}
       </span>
     </span>
