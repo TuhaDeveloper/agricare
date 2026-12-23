@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLeft, CheckCircle2, ChevronRight, Clock } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock } from "lucide-react";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Container } from "@/components/ui/Container";
@@ -49,136 +49,137 @@ async function GuideDetailContent({ params }: GuideDetailPageProps) {
     .slice(0, 2);
 
   return (
-    <Container className="max-w-4xl space-y-8">
-          <nav aria-label="ব্রেডক্রাম্ব" className="flex flex-wrap items-center gap-1.5 text-sm text-foreground-muted">
-            <Link href="/" className="hover:text-primary">
-              হোম
-            </Link>
-            <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            <Link href="/guides" className="hover:text-primary">
-              কৃষি গাইড
-            </Link>
-            <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            <span className="font-medium text-foreground">{guide.category}</span>
-          </nav>
+    <Container className="max-w-4xl space-y-6 sm:space-y-8">
+      <Link
+        href="/guides"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground-muted transition-colors hover:text-primary sm:text-sm"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        <span>সব গাইডে ফিরে যান</span>
+      </Link>
 
-          <article className="space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-8">
-            <header className="space-y-3">
-              <div className="flex flex-wrap items-center gap-3 text-xs text-foreground-muted sm:text-sm">
-                <span className="rounded-full bg-surface-muted px-3 py-1 font-medium text-primary">
-                  {guide.category}
-                </span>
-                <time dateTime={guide.publishedAt}>
-                  {formatBengaliDate(guide.publishedAt)}
-                </time>
-                <span className="inline-flex items-center gap-1">
-                  <Clock className="h-4 w-4" aria-hidden="true" />
-                  <span>{toBengaliNumber(guide.readTimeMinutes)} মিনিটের পাঠ</span>
-                </span>
-              </div>
+      <article className="space-y-6 rounded-2xl border border-border bg-surface p-5 shadow-[0_2px_12px_rgba(24,44,34,0.03)] sm:p-8">
+        <header className="space-y-3">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-foreground-muted sm:text-sm">
+            <span className="rounded-full bg-[#EAF4ED] px-3 py-1 font-semibold text-primary">
+              {guide.category}
+            </span>
+            <time dateTime={guide.publishedAt}>
+              {formatBengaliDate(guide.publishedAt)}
+            </time>
+            <span className="inline-flex items-center gap-1">
+              <Clock className="h-4 w-4" aria-hidden="true" />
+              <span>{toBengaliNumber(guide.readTimeMinutes)} মিনিটের পাঠ</span>
+            </span>
+          </div>
 
-              <h1 className="hero-heading">{guide.title}</h1>
-              <p className="text-base text-foreground-muted sm:text-lg">
-                {guide.summary}
-              </p>
-            </header>
+          <h1 className="text-2xl font-extrabold leading-snug tracking-tight text-foreground sm:text-3xl lg:text-[2.15rem]">
+            {guide.title}
+          </h1>
+          <p className="text-sm leading-relaxed text-foreground-muted sm:text-base">
+            {guide.summary}
+          </p>
+        </header>
 
-            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-surface-muted">
-              <Image
-                src={guide.imageUrl}
-                alt={guide.imageAlt}
-                fill
-                priority
-                sizes="(max-width: 896px) 100vw, 832px"
-                className="object-cover"
-              />
-            </div>
+        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-border/80 bg-surface-muted">
+          <Image
+            src={guide.imageUrl}
+            alt={guide.imageAlt}
+            fill
+            priority
+            sizes="(max-width: 896px) 100vw, 832px"
+            className="object-cover"
+          />
+        </div>
 
-            <div className="space-y-4 text-base leading-relaxed text-foreground">
-              {guide.contentParagraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
+        <div className="space-y-4 text-[15px] leading-relaxed text-foreground/90 sm:text-base">
+          {guide.contentParagraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
+
+        {guide.tips.length > 0 ? (
+          <section
+            aria-label="দ্রুত করণীয়"
+            className="rounded-2xl border border-[#EDE3CE] bg-[#FBF7EE] p-4 sm:p-6"
+          >
+            <h2 className="mb-3 text-base font-extrabold text-foreground sm:text-lg">
+              মনে রাখার মতো সহজ টিপস
+            </h2>
+            <ul className="space-y-2.5 text-sm text-foreground/90 sm:text-[15px]">
+              {guide.tips.map((tip) => (
+                <li key={tip} className="flex items-start gap-2.5">
+                  <CheckCircle2
+                    className="mt-0.5 h-4.5 w-4.5 shrink-0 text-[#B88424]"
+                    aria-hidden="true"
+                  />
+                  <span>{tip}</span>
+                </li>
               ))}
-            </div>
+            </ul>
+          </section>
+        ) : null}
+      </article>
 
-            {guide.tips.length > 0 ? (
-              <section
-                aria-label="দ্রুত করণীয়"
-                className="rounded-xl border border-border bg-surface-muted p-4 sm:p-5"
-              >
-                <h2 className="mb-3 text-lg font-bold text-foreground">
-                  মনে রাখার মতো সহজ টিপস
-                </h2>
-                <ul className="space-y-2 text-sm text-foreground sm:text-base">
-                  {guide.tips.map((tip) => (
-                    <li key={tip} className="flex items-start gap-2.5">
-                      <CheckCircle2
-                        className="mt-1 h-4 w-4 shrink-0 text-primary"
-                        aria-hidden="true"
-                      />
-                      <span>{tip}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
+      {relatedGuides.length > 0 ? (
+        <section aria-labelledby="related-guides-heading" className="space-y-4 pt-2">
+          <div className="space-y-0.5">
+            <p className="text-xs font-semibold text-accent-warm">বাগান নির্দেশিকা</p>
+            <h2
+              id="related-guides-heading"
+              className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl"
+            >
+              আরও পড়ুন
+            </h2>
+          </div>
 
-            <div className="border-t border-border pt-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {relatedGuides.map((item) => (
               <Link
-                href="/guides"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline underline-offset-4"
+                key={item.id}
+                href={`/guides/${item.slug}`}
+                className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_2px_10px_rgba(24,44,34,0.03)] transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
               >
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                <span>সব কৃষি গাইডে ফিরে যান</span>
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-muted">
+                  <Image
+                    src={item.imageUrl}
+                    alt={item.imageAlt}
+                    fill
+                    sizes="(max-width: 639px) 100vw, 420px"
+                    className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col justify-between gap-2 p-4">
+                  <h3 className="font-bold text-foreground transition-colors group-hover:text-primary">
+                    {item.title}
+                  </h3>
+                  <div className="flex items-center justify-between text-xs text-foreground-muted">
+                    <span className="truncate">{item.category}</span>
+                    <span className="inline-flex items-center gap-1 font-bold text-primary">
+                      <span>পড়ুন</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
+                  </div>
+                </div>
               </Link>
-            </div>
-          </article>
-
-          {relatedGuides.length > 0 ? (
-            <section aria-labelledby="related-guides-heading" className="space-y-4">
-              <h2 id="related-guides-heading" className="section-heading">
-                আরও পড়ুন
-              </h2>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {relatedGuides.map((item) => (
-                  <Link
-                    key={item.id}
-                    href={`/guides/${item.slug}`}
-                    className="group flex flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xs hover:border-primary/40"
-                  >
-                    <div className="relative aspect-[16/9] w-full bg-surface-muted">
-                      <Image
-                        src={item.imageUrl}
-                        alt={item.imageAlt}
-                        fill
-                        sizes="(max-width: 639px) 100vw, 420px"
-                        className="object-cover"
-                      />
-                    </div>
-                    <div className="p-4">
-                      <h3 className="font-semibold text-foreground group-hover:text-primary">
-                        {item.title}
-                      </h3>
-                      <p className="mt-1 text-xs text-foreground-muted">{item.summary}</p>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          ) : null}
-        </Container>
+            ))}
+          </div>
+        </section>
+      ) : null}
+    </Container>
   );
 }
 
 export default function GuideDetailPage({ params }: GuideDetailPageProps) {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-background">
       <SiteHeader />
 
-      <main className="flex-1 py-6 sm:py-10">
+      <main className="flex-1 py-6 sm:py-8">
         <Suspense
           fallback={
             <Container className="max-w-4xl py-8">
-              <div className="h-64 animate-pulse rounded-2xl bg-surface-muted" />
+              <div className="h-72 animate-pulse rounded-2xl border border-border bg-surface/70" />
             </Container>
           }
         >

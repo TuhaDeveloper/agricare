@@ -1,15 +1,13 @@
-import { BalconyBannerSection } from "@/components/home/BalconyBannerSection";
 import { CategoryGridSection } from "@/components/home/CategoryGridSection";
+import { ComboPacksSection } from "@/components/home/ComboPacksSection";
 import { FaqSection } from "@/components/home/FaqSection";
-import { FeaturedCareProductsSection } from "@/components/home/FeaturedCareProductsSection";
+import { PlantCheckBannerSection } from "@/components/home/PlantCheckBannerSection";
 import { ProductsPreviewSection } from "@/components/home/ProductsPreviewSection";
-import { ShopByGardenTypeSection } from "@/components/home/ShopByGardenTypeSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { TrustStrip } from "@/components/home/TrustStrip";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { GuidesPreviewSection } from "@/features/guides/GuidesPreviewSection";
-import { CommonProblemsSection } from "@/features/plant-check/CommonProblemsSection";
 import { HeroSection } from "@/features/plant-check/HeroSection";
 import {
   getProducts,
@@ -24,14 +22,8 @@ export default async function HomePage() {
     getPublishedGuides(),
   ]);
 
-  const primaryIds = new Set(productsResult.items.slice(0, 4).map((p) => p.id));
-  const distinctCareOrBestsellers = [...productsResult.items]
-    .filter((p) => !primaryIds.has(p.id) || p.categorySlug === "care-kits")
-    .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || (b.reviewCount ?? 0) - (a.reviewCount ?? 0))
-    .slice(0, 4);
-
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-background">
       <SiteHeader announcementText={storefront.settings.announcement_text} />
 
       <main className="flex-1">
@@ -42,12 +34,8 @@ export default async function HomePage() {
           products={productsResult.items}
           categories={storefront.categories}
         />
-        <ShopByGardenTypeSection />
-        <CommonProblemsSection />
-        <BalconyBannerSection banner={storefront.banners.balcony_promo} />
-        {distinctCareOrBestsellers.length >= 2 ? (
-          <FeaturedCareProductsSection products={distinctCareOrBestsellers} />
-        ) : null}
+        <PlantCheckBannerSection />
+        <ComboPacksSection products={productsResult.items} />
         <GuidesPreviewSection guides={guidesResult.items} />
         <TestimonialsSection testimonials={storefront.testimonials} />
         <FaqSection faqs={storefront.faqs} />

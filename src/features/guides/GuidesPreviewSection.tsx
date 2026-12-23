@@ -1,10 +1,7 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { Search } from "lucide-react";
-import { useId, useMemo, useState } from "react";
 import { Container } from "@/components/ui/Container";
+import { formatBengaliDate } from "@/lib/format";
 import type { Guide } from "@/types/content";
 
 interface GuidesPreviewSectionProps {
@@ -12,86 +9,63 @@ interface GuidesPreviewSectionProps {
 }
 
 /**
- * Published agriculture guides with a labelled search field.
+ * 3-column gardening tips and guides section matching the ChashGhor storefront design.
  */
 export function GuidesPreviewSection({ guides }: GuidesPreviewSectionProps) {
-  const searchId = useId();
-  const [query, setQuery] = useState("");
-
-  const filteredGuides = useMemo(() => {
-    const trimmed = query.trim().toLowerCase();
-    if (!trimmed) return guides;
-    return guides.filter(
-      (guide) =>
-        guide.title.toLowerCase().includes(trimmed) ||
-        guide.summary.toLowerCase().includes(trimmed) ||
-        guide.category.toLowerCase().includes(trimmed)
-    );
-  }, [guides, query]);
+  const visibleGuides = guides.slice(0, 3);
 
   return (
-    <section aria-labelledby="guides-heading" className="py-10 sm:py-12 lg:py-16">
+    <section
+      aria-labelledby="guides-heading"
+      className="bg-background py-10 sm:py-12 lg:py-14"
+    >
       <Container>
-        <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
-          <h2 id="guides-heading" className="section-heading">
-            কৃষি গাইড
+        <div className="mb-6 space-y-0.5 sm:mb-7">
+          <p className="text-xs font-semibold text-accent-warm sm:text-[13px]">
+            বাগান নির্দেশিকা ও পরামর্শ
+          </p>
+          <h2
+            id="guides-heading"
+            className="text-2xl font-extrabold tracking-tight text-foreground sm:text-[1.75rem]"
+          >
+            বাগান করার প্রয়োজনীয় টিপস ও গাইড
           </h2>
-
-          <div className="w-full sm:w-72 md:w-80">
-            <label htmlFor={searchId} className="sr-only">
-              গাছ বা সমস্যা খুঁজুন
-            </label>
-            <div className="relative">
-              <Search
-                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-foreground-muted"
-                aria-hidden="true"
-              />
-              <input
-                id={searchId}
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="গাছ বা সমস্যা খুঁজুন"
-                className="min-h-10 w-full rounded-lg border border-border bg-surface py-2 pr-3 pl-9 text-sm text-foreground placeholder:text-foreground-muted"
-              />
-            </div>
-          </div>
         </div>
 
-        {filteredGuides.length === 0 ? (
-          <div className="rounded-xl border border-border bg-surface p-6 text-center text-sm text-foreground-muted">
-            আপনার খোঁজা অনুযায়ী কোনো গাইড পাওয়া যায়নি। অন্য শব্দ দিয়ে চেষ্টা করুন অথবা{" "}
-            <Link href="/guides" className="font-medium text-primary underline underline-offset-4">
-              সব গাইড দেখুন
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {visibleGuides.map((guide) => (
+            <Link
+              key={guide.id}
+              href={`/guides/${guide.slug}`}
+              className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_2px_10px_rgba(24,44,34,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md"
+            >
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-muted">
+                <Image
+                  src={guide.imageUrl}
+                  alt={guide.imageAlt}
+                  fill
+                  sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+                  className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                />
+              </div>
+
+              <div className="flex flex-1 flex-col justify-between gap-3 p-4">
+                <h3 className="line-clamp-2 text-base font-bold leading-snug text-foreground transition-colors group-hover:text-primary sm:text-[17px]">
+                  {guide.title}
+                </h3>
+
+                <div className="flex items-center justify-between gap-2 text-[11px] text-foreground-muted sm:text-xs">
+                  <span className="truncate">
+                    {guide.category} · {formatBengaliDate(guide.publishedAt)}
+                  </span>
+                  <span className="shrink-0 font-bold text-primary group-hover:underline underline-offset-4">
+                    পড়ুন
+                  </span>
+                </div>
+              </div>
             </Link>
-            ।
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
-            {filteredGuides.map((guide) => (
-              <Link
-                key={guide.id}
-                href={`/guides#${guide.slug}`}
-                className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xs transition-colors hover:border-primary/40"
-              >
-                <div className="relative aspect-[16/9] w-full overflow-hidden bg-surface-muted">
-                  <Image
-                    src={guide.imageUrl}
-                    alt={guide.imageAlt}
-                    fill
-                    sizes="(max-width: 639px) 100vw, 50vw"
-                    className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                  />
-                </div>
-                <div className="p-3.5 sm:p-4">
-                  <h3 className="break-words text-base font-semibold leading-snug text-foreground group-hover:text-primary sm:text-lg">
-                    {guide.title}
-                  </h3>
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
+          ))}
+        </div>
       </Container>
     </section>
   );

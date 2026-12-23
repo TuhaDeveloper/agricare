@@ -101,6 +101,7 @@ export function PhotoCheckModal({
   const [symptoms, setSymptoms] = useState("");
   const [duration, setDuration] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<PlantAnalysisResult | null>(null);
   const [addedProductIds, setAddedProductIds] = useState<Record<string, boolean>>({});
@@ -166,10 +167,7 @@ export function PhotoCheckModal({
     if (galleryInputRef.current) galleryInputRef.current.value = "";
   }
 
-  function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
+  function processFile(file: File) {
     if (!file.type.startsWith("image/")) {
       setErrorMessage("অনুগ্রহ করে একটি সঠিক ছবি (JPG, PNG বা WebP) নির্বাচন করুন।");
       return;
@@ -188,6 +186,12 @@ export function PhotoCheckModal({
     setAnalysisResult(null);
     setSelectedFile(file);
     setPreviewUrl(URL.createObjectURL(file));
+  }
+
+  function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    processFile(file);
   }
 
   async function handleAnalyze() {
@@ -302,7 +306,7 @@ export function PhotoCheckModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/45 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/50 p-0 backdrop-blur-[3px] sm:items-center sm:p-4"
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
@@ -314,29 +318,40 @@ export function PhotoCheckModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-2xl border border-border bg-surface p-5 shadow-xl sm:rounded-2xl sm:p-6"
+        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-border bg-surface shadow-2xl sm:rounded-2xl"
       >
-        <div className="mb-4 flex items-center justify-between gap-3 border-b border-border pb-3">
-          <div>
-            <h2 id={titleId} className="text-xl font-bold text-foreground">
-              {analysisResult ? "AI-ভিত্তিক গাছের সমস্যা বিশ্লেষণ" : "পাতার ছবি দিন"}
-            </h2>
-            <p className="text-xs text-foreground-muted">
-              {analysisResult
-                ? "সম্ভাব্য কারণ, প্রাথমিক করণীয় এবং প্রয়োজনীয় বাগান পণ্য"
-                : "আক্রান্ত পাতার পরিষ্কার ছবি তুলে বা গ্যালারি থেকে বেছে নিন"}
-            </p>
+        {/* Polished Header */}
+        <div className="flex items-center justify-between gap-3 border-b border-border/80 bg-[#FAF8F3] px-5 py-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <span
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EAF4ED] text-primary"
+              aria-hidden="true"
+            >
+              <Camera className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 id={titleId} className="text-base font-extrabold text-foreground sm:text-lg">
+                {analysisResult ? "AI গাছের সমস্যা বিশ্লেষণ" : "গাছের রোগ নির্ণয়"}
+              </h2>
+              <p className="text-[11px] text-foreground-muted sm:text-xs">
+                {analysisResult
+                  ? "সম্ভাব্য কারণ, করণীয় ও প্রয়োজনীয় পণ্য"
+                  : "আক্রান্ত পাতার ছবি দিয়ে তাৎক্ষণিক সমাধান জানুন"}
+              </p>
+            </div>
           </div>
           <button
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="ডায়ালগ বন্ধ করুন"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-foreground-muted hover:bg-surface-muted hover:text-foreground"
+            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-foreground-muted transition-colors hover:bg-surface-muted hover:text-foreground"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
+
+        <div className="p-5 sm:p-6">
 
         <input
           ref={cameraInputRef}
@@ -357,30 +372,78 @@ export function PhotoCheckModal({
         />
 
         {!previewUrl ? (
-          <div className="space-y-4 py-2">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <Button
-                variant="primary"
-                size="lg"
-                onClick={() => cameraInputRef.current?.click()}
-                className="w-full rounded-xl"
-              >
-                <Camera className="h-5 w-5" aria-hidden="true" />
-                <span>ক্যামেরা খুলুন</span>
-              </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                onClick={() => galleryInputRef.current?.click()}
-                className="w-full rounded-xl"
-              >
-                <ImagePlus className="h-5 w-5" aria-hidden="true" />
-                <span>গ্যালারি থেকে নিন</span>
-              </Button>
+          <div className="space-y-4">
+            {/* Visual Dashed Dropzone */}
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setIsDragging(false);
+                const dropped = e.dataTransfer.files?.[0];
+                if (dropped) processFile(dropped);
+              }}
+              className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-5 py-7 text-center transition-colors sm:py-8 ${
+                isDragging
+                  ? "border-primary bg-[#EAF4ED]/60"
+                  : "border-primary/25 bg-[#FBF9F4] hover:border-primary/45"
+              }`}
+            >
+              <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#EAF4ED] text-primary shadow-2xs">
+                <ImagePlus className="h-7 w-7" aria-hidden="true" />
+              </span>
+
+              <h3 className="mt-3.5 text-base font-bold text-foreground">
+                পাতার স্পষ্ট ছবি আপলোড করুন
+              </h3>
+              <p className="mt-1 text-xs text-foreground-muted">
+                ছবি ড্র্যাগ করে ছাড়ুন অথবা নিচের বাটন ব্যবহার করুন (সর্বোচ্চ ১০MB)
+              </p>
+
+              <div className="mt-5 flex w-full flex-col gap-2.5 sm:flex-row sm:justify-center">
+                <button
+                  type="button"
+                  onClick={() => cameraInputRef.current?.click()}
+                  className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-on-primary shadow-xs transition-all hover:bg-primary-hover active:scale-95"
+                >
+                  <Camera className="h-4.5 w-4.5" aria-hidden="true" />
+                  <span>ক্যামেরা খুলুন</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => galleryInputRef.current?.click()}
+                  className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-border bg-surface px-5 text-sm font-bold text-foreground transition-all hover:border-primary/45 hover:text-primary active:scale-95"
+                >
+                  <ImagePlus className="h-4.5 w-4.5" aria-hidden="true" />
+                  <span>গ্যালারি থেকে নিন</span>
+                </button>
+              </div>
             </div>
-            <p className="text-center text-xs text-foreground-muted">
-              ভালো ফলাফলের জন্য দিনের আলোয় আক্রান্ত পাতার কাছ থেকে স্পষ্ট ছবি তুলুন।
-            </p>
+
+            {/* 3-Step Mini Guide Strip */}
+            <div className="grid grid-cols-3 gap-2 rounded-xl border border-[#EDE3CE] bg-[#FBF7EE] p-3 text-center text-[11px] font-semibold text-foreground/85 sm:text-xs">
+              <div className="space-y-0.5">
+                <p className="font-extrabold text-[#B88424]">১. ছবি তুলুন</p>
+                <p className="text-[10px] font-medium text-foreground-muted sm:text-[11px]">
+                  দিনের আলোয়
+                </p>
+              </div>
+              <div className="space-y-0.5 border-x border-[#EDE3CE]">
+                <p className="font-extrabold text-[#B88424]">২. AI বিশ্লেষণ</p>
+                <p className="text-[10px] font-medium text-foreground-muted sm:text-[11px]">
+                  কয়েক সেকেন্ডে
+                </p>
+              </div>
+              <div className="space-y-0.5">
+                <p className="font-extrabold text-[#B88424]">৩. সমাধান জানুন</p>
+                <p className="text-[10px] font-medium text-foreground-muted sm:text-[11px]">
+                  সঠিক যত্ন ও পণ্য
+                </p>
+              </div>
+            </div>
           </div>
         ) : !analysisResult ? (
           /* Step 2: Preview + Optional Context */
@@ -790,6 +853,7 @@ export function PhotoCheckModal({
             <span>{errorMessage}</span>
           </div>
         ) : null}
+        </div>
       </div>
     </div>
   );

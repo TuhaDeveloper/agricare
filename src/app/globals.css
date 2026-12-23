@@ -1,16 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --background: #FAFAF6;
+  --background: #F7F3EA;
   --surface: #FFFFFF;
-  --surface-muted: #EEF3EA;
-  --foreground: #233229;
-  --foreground-muted: #536257;
-  --primary: #234D39;
-  --primary-hover: #193C2C;
+  --surface-muted: #ECE7DA;
+  --surface-tint: #FBF9F4;
+  --foreground: #182C22;
+  --foreground-muted: #5C665D;
+  --primary: #1B4332;
+  --primary-hover: #133225;
   --on-primary: #FFFFFF;
-  --border: #DCE4DA;
-  --focus: #38734E;
+  --accent-warm: #9A7A3A;
+  --border: #E5DFD2;
+  --focus: #2D6A4F;
   --danger: #A3262A;
 }
 
@@ -18,11 +20,13 @@
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-muted: var(--surface-muted);
+  --color-surface-tint: var(--surface-tint);
   --color-foreground: var(--foreground);
   --color-foreground-muted: var(--foreground-muted);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-on-primary: var(--on-primary);
+  --color-accent-warm: var(--accent-warm);
   --color-border: var(--border);
   --color-focus: var(--focus);
   --color-danger: var(--danger);

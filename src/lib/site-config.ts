@@ -9,10 +9,9 @@ export const SITE_CONFIG = {
   copyright: "© ২০২৬ চাষঘর। সর্বস্বত্ব সংরক্ষিত।",
   navItems: [
     { label: "হোম", href: "/" },
-    { label: "দোকান", href: "/shop" },
-    { label: "ক্যাটাগরি", href: "/categories" },
-    { label: "বাগান গাইড", href: "/guides" },
-    { label: "অর্ডার ট্র্যাক", href: "/track-order" },
+    { label: "শপ", href: "/shop" },
+    { label: "রোগ নির্ণয়", href: "/#plant-check-banner" },
+    { label: "গাইড", href: "/guides" },
   ] satisfies NavItem[],
   footerShopLinks: [
     { label: "টব ও প্ল্যান্টার", href: "/shop?category=pots" },

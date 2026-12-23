@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Check, ShoppingBag, Star } from "lucide-react";
+import { Check, Star } from "lucide-react";
 import { useState } from "react";
 import { useCart } from "@/features/cart/CartProvider";
 import { formatBdtPrice, toBengaliNumber } from "@/lib/format";
@@ -10,12 +10,13 @@ import type { Product } from "@/types/content";
 
 interface ProductCardProps {
   product: Product;
+  badgeLabel?: string;
 }
 
 /**
- * E-commerce product card with crisp framing, unit/price hierarchy, and full-width Add-to-Cart action.
+ * Clean rounded white product card matching the ChashGhor storefront design.
  */
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product, badgeLabel }: ProductCardProps) {
   const { addItem } = useCart();
   const [added, setAdded] = useState(false);
 
@@ -23,11 +24,8 @@ export function ProductCard({ product }: ProductCardProps) {
     typeof product.originalPriceBdt === "number" &&
     product.originalPriceBdt > product.priceBdt;
 
-  const discountPercent = hasDiscount
-    ? Math.round(
-        ((product.originalPriceBdt! - product.priceBdt) / product.originalPriceBdt!) * 100
-      )
-    : 0;
+  const computedBadge =
+    badgeLabel ?? (hasDiscount ? "সেরা অফার" : undefined);
 
   function handleQuickAdd() {
     addItem(product);
@@ -36,79 +34,73 @@ export function ProductCard({ product }: ProductCardProps) {
   }
 
   return (
-    <article className="group flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-surface transition-shadow hover:shadow-sm">
-      <Link href={`/shop/${product.slug}`} className="relative block bg-surface-muted">
-        <div className="relative aspect-[4/3] w-full overflow-hidden">
+    <article className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface p-2.5 shadow-[0_2px_10px_rgba(24,44,34,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md sm:p-3">
+      <Link
+        href={`/shop/${product.slug}`}
+        className="relative block overflow-hidden rounded-xl bg-surface-tint"
+      >
+        <div className="relative aspect-square w-full overflow-hidden">
           <Image
             src={product.imageUrl}
             alt={product.imageAlt}
             fill
-            sizes="(max-width: 767px) 50vw, 25vw"
-            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw"
+            className="object-cover transition-transform duration-300 group-hover:scale-[1.04]"
           />
         </div>
-        {hasDiscount ? (
-          <span className="absolute top-2 left-2 rounded bg-primary px-1.5 py-0.5 text-[11px] font-semibold text-on-primary">
-            -{toBengaliNumber(discountPercent)}%
+        {computedBadge ? (
+          <span className="absolute top-2.5 left-2.5 rounded-full border border-border/70 bg-white/95 px-2.5 py-0.5 text-[10px] font-bold text-foreground shadow-2xs backdrop-blur-xs sm:text-[11px]">
+            {computedBadge}
           </span>
         ) : null}
       </Link>
 
-      <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5 p-3 sm:p-3.5">
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5 pt-3">
         <div className="space-y-1">
-          <p className="truncate text-[11px] font-medium text-foreground-muted">
-            {product.unitLabel}
-          </p>
+          <div
+            className="flex items-center gap-1 text-[11px] font-semibold text-foreground sm:text-xs"
+            aria-label={`রেটিং ৫ এর মধ্যে ${toBengaliNumber(product.rating)}`}
+          >
+            <Star
+              className="h-3.5 w-3.5 fill-amber-400 text-amber-400"
+              aria-hidden="true"
+            />
+            <span>{toBengaliNumber(product.rating)}</span>
+          </div>
+
           <Link href={`/shop/${product.slug}`} className="block">
-            <h3 className="line-clamp-2 min-h-[2.5rem] break-words text-sm font-semibold leading-snug text-foreground group-hover:text-primary sm:text-[15px]">
+            <h3 className="line-clamp-2 min-h-[2.3rem] break-words text-[13px] font-bold leading-snug text-foreground transition-colors group-hover:text-primary sm:line-clamp-1 sm:min-h-0 sm:text-[15px]">
               {product.name}
             </h3>
           </Link>
 
-          <div
-            className="flex items-center gap-1 text-xs text-foreground-muted"
-            aria-label={`রেটিং ৫ এর মধ্যে ${toBengaliNumber(product.rating)}`}
-          >
-            <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" aria-hidden="true" />
-            <span className="font-medium text-foreground">
-              {toBengaliNumber(product.rating)}
-            </span>
-            <span>({toBengaliNumber(product.reviewCount)})</span>
-          </div>
+          <p className="line-clamp-1 text-[11px] text-foreground-muted sm:text-xs">
+            {product.shortDescription || product.unitLabel}
+          </p>
         </div>
 
-        <div className="space-y-2.5 pt-1">
-          <div className="flex flex-wrap items-baseline gap-2">
-            <span className="text-base font-bold text-foreground sm:text-lg">
-              {formatBdtPrice(product.priceBdt)}
-            </span>
-            {hasDiscount ? (
-              <span className="text-xs text-foreground-muted line-through">
-                {formatBdtPrice(product.originalPriceBdt!)}
-              </span>
-            ) : null}
-          </div>
+        <div className="flex flex-col gap-2 pt-1.5 sm:flex-row sm:items-center sm:justify-between">
+          <span className="text-[15px] font-extrabold text-foreground sm:text-base">
+            {formatBdtPrice(product.priceBdt)}
+          </span>
 
           <button
             type="button"
             onClick={handleQuickAdd}
             disabled={product.stockCount <= 0}
-            className={`inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
+            className={`inline-flex min-h-8.5 w-full shrink-0 cursor-pointer items-center justify-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition-all duration-200 active:scale-95 sm:w-auto sm:px-3.5 sm:text-xs ${
               added
-                ? "border-primary bg-primary text-on-primary"
-                : "border-primary bg-surface text-primary hover:bg-primary hover:text-on-primary"
+                ? "bg-focus text-white"
+                : "bg-primary text-on-primary hover:bg-primary-hover"
             } disabled:cursor-not-allowed disabled:opacity-50`}
           >
             {added ? (
               <>
-                <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>যুক্ত হয়েছে</span>
+                <Check className="h-3 w-3" aria-hidden="true" />
+                <span>যুক্ত</span>
               </>
             ) : (
-              <>
-                <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{product.stockCount > 0 ? "কার্টে যোগ করুন" : "স্টক শেষ"}</span>
-              </>
+              <span>{product.stockCount > 0 ? "কার্টে যোগ করুন" : "স্টক শেষ"}</span>
             )}
           </button>
         </div>

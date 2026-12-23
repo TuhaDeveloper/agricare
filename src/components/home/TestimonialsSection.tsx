@@ -1,4 +1,4 @@
-import { Quote, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import type { StorefrontTestimonial } from "@/lib/api";
 
@@ -9,15 +9,15 @@ const FALLBACK_TESTIMONIALS: StorefrontTestimonial[] = [
     location_bn: "মিরপুর, ঢাকা",
     rating: 5,
     quote_bn:
-      "ছাদের মরিচ গাছের পাতায় দাগ দেখে ছবি তুলেছিলাম। প্রাথমিক করণীয়গুলো মেনে চলায় গাছগুলো আবার সুস্থ হয়ে উঠেছে।",
+      "চাষঘর থেকে মাটির টব ও জৈব সার নিয়েছি। প্যাকেজিং খুবই সুন্দর ছিল এবং গাছগুলো এখন দারুণ সতেজ আছে।",
   },
   {
     id: 2,
-    name_bn: "মাহমুদুল হাসান",
+    name_bn: "কামরুল হাসান",
     location_bn: "হালিশহর, চট্টগ্রাম",
     rating: 5,
     quote_bn:
-      "রেডি পটিং মিক্স আর মাটির টব অর্ডার করেছিলাম। প্যাকেজিং খুব ভালো ছিল এবং ৩ দিনের মধ্যেই হাতে পেয়েছি।",
+      "গাছের পাতায় দাগ দেখে ফ্রি রোগ নির্ণয় টুল ব্যবহার করেছিলাম। সঠিক পরামর্শ মেনে চলায় গাছগুলো আবার সুস্থ হয়ে উঠেছে।",
   },
   {
     id: 3,
@@ -25,12 +25,12 @@ const FALLBACK_TESTIMONIALS: StorefrontTestimonial[] = [
     location_bn: "উত্তরা, ঢাকা",
     rating: 5,
     quote_bn:
-      "সহজ বাংলায় কৃষি গাইডগুলো পড়ে নতুন বারান্দা বাগান শুরু করেছি। বিশেষ করে মাটি তৈরির নিয়মটা খুব কাজে লেগেছে।",
+      "নতুন ছাদ বাগানীদের জন্য চাষঘর সেরা। গাইডগুলো সহজ বাংলায় লেখা এবং অর্ডারের ৩ দিনের মধ্যেই হাতে পেয়েছি।",
   },
 ];
 
 /**
- * Rooftop and balcony gardener testimonials driven by Laravel CMS.
+ * 3-column customer testimonials matching the ChashGhor storefront design.
  */
 export function TestimonialsSection({
   testimonials,
@@ -41,46 +41,68 @@ export function TestimonialsSection({
     testimonials && testimonials.length > 0 ? testimonials : FALLBACK_TESTIMONIALS;
 
   return (
-    <section aria-labelledby="testimonials-heading" className="py-8 sm:py-10">
+    <section
+      aria-labelledby="testimonials-heading"
+      className="bg-background py-10 sm:py-12 lg:py-14"
+    >
       <Container>
-        <div className="mb-6 space-y-1">
-          <h2 id="testimonials-heading" className="section-heading">
-            ছাদবাগানীদের অভিজ্ঞতা
-          </h2>
-          <p className="text-sm text-foreground-muted sm:text-base">
-            ঢাকা ও সারা দেশের বাগানপ্রেমীরা কীভাবে চাষঘর ব্যবহার করছেন।
+        <div className="mb-6 space-y-0.5 sm:mb-7">
+          <p className="text-xs font-semibold text-accent-warm sm:text-[13px]">
+            গ্রাহকদের মতামত
           </p>
+          <h2
+            id="testimonials-heading"
+            className="text-2xl font-extrabold tracking-tight text-foreground sm:text-[1.75rem]"
+          >
+            বাগানপ্রেমীদের অভিজ্ঞতা
+          </h2>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3 sm:gap-5">
-          {list.map((item) => (
-            <blockquote
-              key={item.id}
-              className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-surface p-5 shadow-2xs"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
+          {list.slice(0, 3).map((item) => {
+            const initial = item.name_bn.trim().charAt(0) || "চ";
+            return (
+              <blockquote
+                key={item.id}
+                className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-5 shadow-[0_2px_10px_rgba(24,44,34,0.03)]"
+              >
+                <div className="space-y-3">
                   <div
-                    className="flex items-center gap-0.5 text-amber-500"
+                    className="flex items-center gap-0.5 text-amber-400"
                     aria-label={`${item.rating} স্টার রেটিং`}
                   >
                     {Array.from({ length: item.rating }).map((_, idx) => (
-                      <Star key={idx} className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                      <Star
+                        key={idx}
+                        className="h-4 w-4 fill-current"
+                        aria-hidden="true"
+                      />
                     ))}
                   </div>
-                  <Quote className="h-4 w-4 text-border" aria-hidden="true" />
+                  <p className="text-sm leading-relaxed text-foreground/90">
+                    “{item.quote_bn}”
+                  </p>
                 </div>
-                <p className="text-sm leading-relaxed text-foreground">
-                  “{item.quote_bn}”
-                </p>
-              </div>
 
-              <footer className="border-t border-border pt-3 text-xs">
-                <p className="font-bold text-foreground">{item.name_bn}</p>
-                <p className="text-foreground-muted">{item.location_bn}</p>
-              </footer>
-            </blockquote>
-          ))}
+                <footer className="flex items-center gap-3 pt-1">
+                  <span
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-muted text-sm font-bold text-primary"
+                    aria-hidden="true"
+                  >
+                    {initial}
+                  </span>
+                  <div className="min-w-0 text-xs sm:text-sm">
+                    <p className="truncate font-bold text-foreground">
+                      {item.name_bn}
+                    </p>
+                    <p className="truncate text-[11px] text-foreground-muted">
+                      {item.location_bn}
+                    </p>
+                  </div>
+                </footer>
+              </blockquote>
+            );
+          })}
         </div>
       </Container>
     </section>

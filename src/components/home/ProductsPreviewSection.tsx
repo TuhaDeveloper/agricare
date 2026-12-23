@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Container } from "@/components/ui/Container";
 import { ProductCard } from "@/components/ui/ProductCard";
@@ -12,8 +10,19 @@ interface ProductsPreviewSectionProps {
   categories: ProductCategory[];
 }
 
+const BADGE_SEQUENCE = [
+  "সেরা অফার",
+  "নতুন",
+  "বেস্টসেলার",
+  "নতুন",
+  "নতুন",
+  "নতুন",
+  "জনপ্রিয়",
+  "ডিসকাউন্ট",
+];
+
 /**
- * Interactive category-tabbed products showcase (up to 8 products, 4 cols desktop / 2 cols mobile).
+ * Tabbed popular garden supplies grid matching the ChashGhor storefront design.
  */
 export function ProductsPreviewSection({
   products,
@@ -23,9 +32,11 @@ export function ProductsPreviewSection({
 
   const availableCategories = useMemo(
     () =>
-      categories.filter((cat) =>
-        products.some((product) => product.categorySlug === cat.slug)
-      ),
+      categories
+        .filter((cat) =>
+          products.some((product) => product.categorySlug === cat.slug)
+        )
+        .slice(0, 4),
     [categories, products]
   );
 
@@ -37,70 +48,72 @@ export function ProductsPreviewSection({
     return list.slice(0, 8);
   }, [products, selectedCategory]);
 
-  const viewAllHref =
-    selectedCategory === "all" ? "/shop" : `/shop?category=${selectedCategory}`;
-
   return (
-    <section aria-labelledby="products-heading" className="py-8 sm:py-10">
+    <section
+      aria-labelledby="products-heading"
+      className="bg-background py-10 sm:py-12 lg:py-14"
+    >
       <Container>
-        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 id="products-heading" className="section-heading">
-              বাগানের প্রয়োজনীয় পণ্য
-            </h2>
-            <p className="mt-1 text-sm text-foreground-muted">
-              ক্যাটাগরি অনুযায়ী আপনার বাগানের দরকারি পণ্য বেছে নিন
+        <div className="mb-6 flex flex-col gap-4 sm:mb-8 md:flex-row md:items-end md:justify-between">
+          <div className="space-y-0.5">
+            <p className="text-xs font-semibold text-accent-warm sm:text-[13px]">
+              নির্বাচিত সংগ্রহ
             </p>
+            <h2
+              id="products-heading"
+              className="text-2xl font-extrabold tracking-tight text-foreground sm:text-[1.75rem]"
+            >
+              জনপ্রিয় বাগান সামগ্রী
+            </h2>
           </div>
-          <Link
-            href={viewAllHref}
-            className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:underline underline-offset-4 sm:text-base"
+
+          <div
+            role="tablist"
+            aria-label="পণ্যের ক্যাটাগরি ফিল্টার"
+            className="flex items-center gap-4 overflow-x-auto border-b border-border pb-1.5 sm:gap-6 md:border-b-0 md:pb-0"
           >
-            <span>সব পণ্য দেখুন</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={selectedCategory === "all"}
+              onClick={() => setSelectedCategory("all")}
+              className={`relative shrink-0 cursor-pointer pb-1 text-xs font-semibold whitespace-nowrap transition-colors sm:text-sm ${
+                selectedCategory === "all"
+                  ? "text-primary after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[2px] after:rounded-full after:bg-primary"
+                  : "text-foreground-muted hover:text-primary"
+              }`}
+            >
+              সব পণ্য
+            </button>
+            {availableCategories.map((cat) => {
+              const active = selectedCategory === cat.slug;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSelectedCategory(cat.slug)}
+                  className={`relative shrink-0 cursor-pointer pb-1 text-xs font-semibold whitespace-nowrap transition-colors sm:text-sm ${
+                    active
+                      ? "text-primary after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[2px] after:rounded-full after:bg-primary"
+                      : "text-foreground-muted hover:text-primary"
+                  }`}
+                >
+                  {cat.name}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div
-          role="group"
-          aria-label="পণ্যের ক্যাটাগরি ফিল্টার"
-          className="mb-5 flex flex-wrap gap-2"
-        >
-          <button
-            type="button"
-            onClick={() => setSelectedCategory("all")}
-            aria-pressed={selectedCategory === "all"}
-            className={`min-h-9 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
-              selectedCategory === "all"
-                ? "border-primary bg-primary text-on-primary"
-                : "border-border bg-surface text-foreground hover:bg-surface-muted"
-            }`}
-          >
-            সব পণ্য
-          </button>
-          {availableCategories.map((cat) => {
-            const active = selectedCategory === cat.slug;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setSelectedCategory(cat.slug)}
-                aria-pressed={active}
-                className={`min-h-9 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
-                  active
-                    ? "border-primary bg-primary text-on-primary"
-                    : "border-border bg-surface text-foreground hover:bg-surface-muted"
-                }`}
-              >
-                {cat.name}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {visibleProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
+          {visibleProducts.map((product, index) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              badgeLabel={BADGE_SEQUENCE[index % BADGE_SEQUENCE.length]}
+            />
           ))}
         </div>
       </Container>
