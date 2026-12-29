@@ -78,9 +78,13 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: "/images/chashghorlogo.png",
-    shortcut: "/images/chashghorlogo.png",
-    apple: "/images/chashghorlogo.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/favicon-48x48.png", type: "image/png", sizes: "48x48" },
+      { url: "/favicon-192x192.png", type: "image/png", sizes: "192x192" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/favicon-192x192.png",
   },
 };
 

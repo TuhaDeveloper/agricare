@@ -19,7 +19,7 @@ interface ProductGalleryProps {
 export function ProductGallery({
   images,
   discountPercent = 0,
-  organicBadge = "১০০% অর্গানিক",
+  organicBadge,
 }: ProductGalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [liked, setLiked] = useState(false);

@@ -10,19 +10,8 @@ interface ProductsPreviewSectionProps {
   categories: ProductCategory[];
 }
 
-const BADGE_SEQUENCE = [
-  "সেরা অফার",
-  "নতুন",
-  "বেস্টসেলার",
-  "নতুন",
-  "নতুন",
-  "নতুন",
-  "জনপ্রিয়",
-  "ডিসকাউন্ট",
-];
-
 /**
- * Tabbed popular garden supplies grid matching the ChashGhor storefront design.
+ * Tabbed popular garden supplies grid driven strictly by live backend products & categories.
  */
 export function ProductsPreviewSection({
   products,
@@ -70,7 +59,7 @@ export function ProductsPreviewSection({
           <div
             role="tablist"
             aria-label="পণ্যের ক্যাটাগরি ফিল্টার"
-            className="flex items-center gap-4 overflow-x-auto border-b border-border pb-1.5 sm:gap-6 md:border-b-0 md:pb-0"
+            className="flex items-center gap-4 overflow-x-auto border-b border-border pb-1.5 [scrollbar-width:none] sm:gap-6 md:border-b-0 md:pb-0 [&::-webkit-scrollbar]:hidden"
           >
             <button
               type="button"
@@ -108,12 +97,8 @@ export function ProductsPreviewSection({
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
-          {visibleProducts.map((product, index) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              badgeLabel={BADGE_SEQUENCE[index % BADGE_SEQUENCE.length]}
-            />
+          {visibleProducts.map((product) => (
+            <ProductCard key={product.id} product={product} />
           ))}
         </div>
       </Container>

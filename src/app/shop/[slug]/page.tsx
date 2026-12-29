@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLeft, ArrowRight, MessageSquare, Star } from "lucide-react";
+import { ArrowLeft, ArrowRight, Star } from "lucide-react";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -107,6 +107,10 @@ async function ProductDetailContent({ params }: ProductDetailPageProps) {
     { name: product.name, path: `/shop/${product.slug}` },
   ];
 
+  const isOrganicCategory = ["soil", "care-kits", "seeds"].includes(
+    product.categorySlug
+  );
+
   return (
     <Container className="space-y-6 py-5 sm:space-y-8 sm:py-7">
       <JsonLd data={buildProductSchema(product)} />
@@ -126,7 +130,7 @@ async function ProductDetailContent({ params }: ProductDetailPageProps) {
           <ProductGallery
             images={gallery}
             discountPercent={discountPercent}
-            organicBadge="১০০% অর্গানিক"
+            organicBadge={isOrganicCategory ? "১০০% অর্গানিক" : undefined}
           />
         </div>
 
@@ -146,7 +150,7 @@ async function ProductDetailContent({ params }: ProductDetailPageProps) {
               {product.shortDescription}
             </p>
 
-            {/* Rating + Q&A Row */}
+            {/* Rating Row */}
             <div className="flex flex-wrap items-center gap-4 pt-0.5 text-xs text-foreground-muted sm:text-sm">
               <div className="flex items-center gap-1">
                 <Star
@@ -158,11 +162,6 @@ async function ProductDetailContent({ params }: ProductDetailPageProps) {
                 </span>
                 <span>({toBengaliNumber(product.reviewCount)}টি রিভিউ)</span>
               </div>
-
-              <span className="inline-flex items-center gap-1">
-                <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>২টি প্রশ্নোত্তর</span>
-              </span>
             </div>
           </div>
 

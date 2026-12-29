@@ -24,8 +24,14 @@ export function ProductCard({ product, badgeLabel }: ProductCardProps) {
     typeof product.originalPriceBdt === "number" &&
     product.originalPriceBdt > product.priceBdt;
 
+  const discountPercent = hasDiscount
+    ? Math.round(
+        ((product.originalPriceBdt! - product.priceBdt) / product.originalPriceBdt!) * 100
+      )
+    : 0;
+
   const computedBadge =
-    badgeLabel ?? (hasDiscount ? "সেরা অফার" : undefined);
+    badgeLabel ?? (hasDiscount ? `-${toBengaliNumber(discountPercent)}% ছাড়` : undefined);
 
   function handleQuickAdd() {
     addItem(product);

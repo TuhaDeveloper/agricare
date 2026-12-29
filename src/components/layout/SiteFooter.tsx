@@ -67,25 +67,11 @@ export function SiteFooter({ categories, settings }: SiteFooterProps) {
             </Link>
           </nav>
 
-          {/* Right: Payment badges + Copyright */}
+          {/* Right: Truthful payment badge + Copyright */}
           <div className="flex flex-col items-center gap-2 md:items-end">
-            <div className="flex items-center gap-1.5" aria-label="পেমেন্ট পদ্ধতি">
-              <span className="inline-flex h-6 min-w-10 items-center justify-center rounded bg-white px-1.5 text-[10px] font-extrabold tracking-tight text-[#1A1F71]">
-                VISA
-              </span>
-              <span className="inline-flex h-6 min-w-10 items-center justify-center rounded bg-white px-1.5">
-                <span className="flex items-center">
-                  <span className="h-3 w-3 rounded-full bg-[#EB001B]" />
-                  <span className="-ml-1.5 h-3 w-3 rounded-full bg-[#F79E1B]/90" />
-                </span>
-              </span>
-              <span className="inline-flex h-6 min-w-10 items-center justify-center rounded bg-[#006FCF] px-1.5 text-[9px] font-bold text-white">
-                AMEX
-              </span>
-              <span className="inline-flex h-6 min-w-10 items-center justify-center rounded bg-white px-1.5 text-[9px] font-bold text-[#1B4332]">
-                COD
-              </span>
-            </div>
+            <span className="inline-flex h-7 items-center rounded-full border border-white/20 bg-white/10 px-3 text-[11px] font-semibold text-white">
+              ক্যাশ অন ডেলিভারি (COD)
+            </span>
             <p className="text-[11px] text-on-primary/70 sm:text-xs">
               {SITE_CONFIG.copyright}
             </p>

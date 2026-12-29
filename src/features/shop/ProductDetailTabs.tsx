@@ -6,35 +6,23 @@ import { ProductReviewsSection } from "@/features/shop/ProductReviewsSection";
 import { toBengaliNumber } from "@/lib/format";
 import type { Guide, Product } from "@/types/content";
 
-type TabId = "description" | "usage" | "reviews" | "qa";
+type TabId = "description" | "usage" | "reviews";
 
 interface ProductDetailTabsProps {
   product: Product;
   guides: Guide[];
 }
 
-const SAMPLE_QA = [
-  {
-    q: "এটি কি ছাদবাগান ও বারান্দার সব ধরনের গাছে ব্যবহার করা যাবে?",
-    a: "হ্যাঁ, এটি মরিচ, টমেটো, লেবু, ফুল ও ইনডোর প্ল্যান্টসহ সকল ধরনের টবের গাছে নিশ্চিন্তে ব্যবহার করতে পারবেন।",
-  },
-  {
-    q: "পণ্যটি হাতে পেয়ে টাকা পরিশোধ করা যাবে কি?",
-    a: "হ্যাঁ, আমরা সারা দেশে ক্যাশ অন ডেলিভারি (COD) সুবিধা দিয়ে থাকি। পণ্য দেখে তারপর মূল্য পরিশোধ করতে পারবেন।",
-  },
-] as const;
-
 /**
- * Clean 4-tab product information card matching the reference layout.
+ * Clean 3-tab product information card backed strictly by real product & guide data.
  */
 export function ProductDetailTabs({ product, guides }: ProductDetailTabsProps) {
   const [activeTab, setActiveTab] = useState<TabId>("description");
 
   const tabs: { id: TabId; label: string }[] = [
     { id: "description", label: "পণ্যের বিবরণ" },
-    { id: "usage", label: "ব্যবহারের নিয়ম ও উপাদান" },
+    { id: "usage", label: "ব্যবহারের নিয়ম ও উপযোগিতা" },
     { id: "reviews", label: `রিভিউ (${toBengaliNumber(product.reviewCount)})` },
-    { id: "qa", label: `প্রশ্ন ও উত্তর (${toBengaliNumber(SAMPLE_QA.length)})` },
   ];
 
   return (
@@ -46,7 +34,7 @@ export function ProductDetailTabs({ product, guides }: ProductDetailTabsProps) {
       <div
         role="tablist"
         aria-label="পণ্যের তথ্য ট্যাব"
-        className="flex items-center gap-6 overflow-x-auto border-b border-border px-5 sm:px-7"
+        className="flex items-center gap-6 overflow-x-auto border-b border-border px-5 [scrollbar-width:none] sm:px-7 [&::-webkit-scrollbar]:hidden"
       >
         {tabs.map((tab) => {
           const active = tab.id === activeTab;
@@ -75,22 +63,13 @@ export function ProductDetailTabs({ product, guides }: ProductDetailTabsProps) {
           <div className="space-y-4 text-sm leading-relaxed text-foreground/90 sm:text-[15px]">
             <p>{product.shortDescription}</p>
             <ul className="space-y-2 pt-1">
-              {product.details.map((detail, idx) => (
+              {product.details.map((detail) => (
                 <li key={detail} className="flex items-start gap-2.5">
                   <span
                     className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
                     aria-hidden="true"
                   />
-                  <span>
-                    <strong className="font-bold text-foreground">
-                      {idx === 0
-                        ? "উপাদান ও বৈশিষ্ট্য: "
-                        : idx === 1
-                        ? "ব্যবহার বিধি: "
-                        : "সংরক্ষণ: "}
-                    </strong>
-                    {detail}
-                  </span>
+                  <span>{detail}</span>
                 </li>
               ))}
             </ul>
@@ -142,21 +121,6 @@ export function ProductDetailTabs({ product, guides }: ProductDetailTabsProps) {
             slug={product.slug}
             initialReviews={product.reviews}
           />
-        ) : null}
-
-        {activeTab === "qa" ? (
-          <div className="divide-y divide-border">
-            {SAMPLE_QA.map((item) => (
-              <div key={item.q} className="space-y-1.5 py-3.5 first:pt-0 last:pb-0">
-                <p className="text-sm font-bold text-foreground sm:text-[15px]">
-                  প্রশ্ন: {item.q}
-                </p>
-                <p className="text-sm leading-relaxed text-foreground-muted">
-                  উত্তর: {item.a}
-                </p>
-              </div>
-            ))}
-          </div>
         ) : null}
       </div>
     </section>
