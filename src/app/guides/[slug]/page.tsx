@@ -22,6 +22,7 @@ import {
   absoluteUrl,
   buildArticleSchema,
   buildBreadcrumbSchema,
+  buildFaqSchema,
 } from "@/lib/seo";
 
 interface GuideDetailPageProps {
@@ -43,24 +44,27 @@ export async function generateMetadata({
   }
   const canonicalPath = `/guides/${guide.slug}`;
   const ogImage = absoluteUrl(guide.imageUrl);
+  const seoTitle = guide.metaTitle || guide.title;
+  const seoDescription = guide.metaDescription || guide.summary;
   return {
-    title: guide.title,
-    description: guide.summary,
+    title: seoTitle,
+    description: seoDescription,
+    keywords: guide.keywords && guide.keywords.length > 0 ? guide.keywords : undefined,
     alternates: {
       canonical: canonicalPath,
     },
     openGraph: {
       type: "article",
       url: absoluteUrl(canonicalPath),
-      title: `${guide.title} | চাষঘর`,
-      description: guide.summary,
+      title: `${seoTitle} | চাষঘর`,
+      description: seoDescription,
       publishedTime: guide.publishedAt,
       images: [{ url: ogImage, alt: guide.imageAlt }],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${guide.title} | চাষঘর`,
-      description: guide.summary,
+      title: `${seoTitle} | চাষঘর`,
+      description: seoDescription,
       images: [ogImage],
     },
   };
@@ -87,10 +91,22 @@ async function GuideDetailContent({ params }: GuideDetailPageProps) {
     { name: guide.title, path: `/guides/${guide.slug}` },
   ];
 
+  const faqSchema =
+    guide.faqs && guide.faqs.length > 0
+      ? buildFaqSchema(
+          guide.faqs.map((faq, idx) => ({
+            id: idx + 1,
+            question_bn: faq.question,
+            answer_bn: faq.answer,
+          }))
+        )
+      : null;
+
   return (
     <div className="space-y-6 sm:space-y-8">
       <JsonLd data={buildArticleSchema(guide)} />
       <JsonLd data={buildBreadcrumbSchema(breadcrumbItems)} />
+      {faqSchema ? <JsonLd data={faqSchema} /> : null}
 
       {/* Clean Top Breadcrumb Bar */}
       <div className="border-b border-border/70 bg-[#FAF8F3] py-3.5">
@@ -169,12 +185,49 @@ async function GuideDetailContent({ params }: GuideDetailPageProps) {
                 </p>
               </header>
 
-              {/* Comfortable Reading Body */}
-              <div className="space-y-4.5 text-[15px] leading-[1.9] text-foreground/90 sm:text-base">
-                {guide.contentParagraphs.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-              </div>
+              {/* Key Takeaways Box (AEO / GEO Answer-First Summary) */}
+              {guide.keyTakeaways && guide.keyTakeaways.length > 0 ? (
+                <section
+                  aria-label="এক নজরে মূল সমাধান"
+                  className="rounded-2xl border border-primary/20 bg-[#F2F8F3] p-5 sm:p-6"
+                >
+                  <p className="text-xs font-bold text-primary">এক নজরে সমাধান</p>
+                  <h2 className="mt-0.5 mb-3 text-base font-extrabold text-foreground sm:text-lg">
+                    মূল পয়েন্টসমূহ
+                  </h2>
+                  <ul className="space-y-2 text-sm leading-relaxed text-foreground/90 sm:text-[15px]">
+                    {guide.keyTakeaways.map((point) => (
+                      <li key={point} className="flex items-start gap-2.5">
+                        <CheckCircle2
+                          className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                          aria-hidden="true"
+                        />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+
+              {/* Comfortable Reading Body (Structured H2 Sections or Paragraphs) */}
+              {guide.sections && guide.sections.length > 0 ? (
+                <div className="space-y-6 text-[15px] leading-[1.9] text-foreground/90 sm:text-base">
+                  {guide.sections.map((section) => (
+                    <section key={section.heading} className="space-y-2">
+                      <h2 className="text-lg font-extrabold text-foreground sm:text-xl">
+                        {section.heading}
+                      </h2>
+                      <p className="whitespace-pre-line">{section.body}</p>
+                    </section>
+                  ))}
+                </div>
+              ) : (
+                <div className="space-y-4.5 text-[15px] leading-[1.9] text-foreground/90 sm:text-base">
+                  {guide.contentParagraphs.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                </div>
+              )}
 
               {/* Warm Quick Tips Callout Box */}
               {guide.tips.length > 0 ? (
@@ -198,6 +251,47 @@ async function GuideDetailContent({ params }: GuideDetailPageProps) {
                     ))}
                   </ul>
                 </section>
+              ) : null}
+
+              {/* AEO FAQ Section */}
+              {guide.faqs && guide.faqs.length > 0 ? (
+                <section aria-label="সাধারণ প্রশ্নোত্তর" className="space-y-3 pt-1">
+                  <div>
+                    <p className="text-xs font-bold text-primary">প্রশ্নোত্তর</p>
+                    <h2 className="mt-0.5 text-lg font-extrabold text-foreground sm:text-xl">
+                      সাধারণ জিজ্ঞাসা (FAQ)
+                    </h2>
+                  </div>
+                  <div className="space-y-2.5">
+                    {guide.faqs.map((faq) => (
+                      <details
+                        key={faq.question}
+                        className="group rounded-xl border border-border bg-surface-tint px-4 py-3 open:border-primary/30 open:bg-surface"
+                      >
+                        <summary className="cursor-pointer list-none font-bold text-foreground sm:text-[15px]">
+                          {faq.question}
+                        </summary>
+                        <p className="mt-2 text-sm leading-relaxed text-foreground-muted">
+                          {faq.answer}
+                        </p>
+                      </details>
+                    ))}
+                  </div>
+                </section>
+              ) : null}
+
+              {/* Semantic Keywords */}
+              {guide.keywords && guide.keywords.length > 0 ? (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {guide.keywords.map((kw) => (
+                    <span
+                      key={kw}
+                      className="rounded-full border border-border bg-surface-tint px-3 py-1 text-[11px] font-medium text-foreground-muted"
+                    >
+                      #{kw}
+                    </span>
+                  ))}
+                </div>
               ) : null}
 
               {/* Article Footer Navigation */}

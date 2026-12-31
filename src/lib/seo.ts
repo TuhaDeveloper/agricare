@@ -169,13 +169,17 @@ export function buildArticleSchema(guide: Guide) {
   return {
     "@context": "https://schema.org",
     "@type": "Article",
-    headline: guide.title,
-    description: guide.summary,
+    headline: guide.metaTitle || guide.title,
+    description: guide.metaDescription || guide.summary,
     image: [absoluteUrl(guide.imageUrl)],
     datePublished: guide.publishedAt,
     dateModified: guide.publishedAt,
     inLanguage: "bn-BD",
     articleSection: guide.category,
+    keywords:
+      guide.keywords && guide.keywords.length > 0
+        ? guide.keywords.join(", ")
+        : undefined,
     author: {
       "@type": "Organization",
       name: SITE_CONFIG.brandName,

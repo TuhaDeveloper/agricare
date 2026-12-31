@@ -54,18 +54,36 @@ export interface ProductCategory {
   imageAlt: string;
 }
 
+export interface GuideSection {
+  heading: string;
+  body: string;
+}
+
+export interface GuideFaq {
+  question: string;
+  answer: string;
+}
+
 export interface Guide {
   id: string;
   slug: string;
   title: string;
   summary: string;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  focusKeyword?: string | null;
+  keywords?: string[];
+  keyTakeaways?: string[];
   category: string;
   imageUrl: string;
   imageAlt: string;
+  imageProvider?: string | null;
   publishedAt: string;
   readTimeMinutes: number;
   contentParagraphs: string[];
+  sections?: GuideSection[];
   tips: string[];
+  faqs?: GuideFaq[];
   status: "published" | "draft";
 }
 
