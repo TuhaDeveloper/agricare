@@ -4,6 +4,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { CartProvider } from "@/features/cart/CartProvider";
 import { HelpSectionAndChat } from "@/features/help/HelpSectionAndChat";
 import { PhotoScanProvider } from "@/features/plant-check/PhotoScanProvider";
+import { getStorefrontConfig } from "@/lib/api";
 import {
   buildOrganizationSchema,
   buildWebSiteSchema,
@@ -88,11 +89,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const storefront = await getStorefrontConfig();
+
   return (
     <html lang="bn" className={`${balooDa2.variable} h-full`}>
       <body className="flex min-h-full flex-col bg-background text-foreground">
-        <JsonLd data={buildOrganizationSchema()} />
+        <JsonLd data={buildOrganizationSchema(storefront.settings)} />
         <JsonLd data={buildWebSiteSchema()} />
         <CartProvider>
           <PhotoScanProvider>

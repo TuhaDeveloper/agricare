@@ -74,6 +74,31 @@ export interface StorefrontConfig {
   categories: ProductCategory[];
 }
 
+export interface StorefrontShippingMethod {
+  id: number;
+  code: string;
+  name_bn: string;
+  base_fee_bdt: number;
+  free_shipping_min_bdt: number | null;
+  estimated_days_text: string;
+  is_cod_supported: boolean;
+  is_active: boolean;
+}
+
+/**
+ * Fetches active shipping methods from Laravel.
+ */
+export async function getShippingMethods(): Promise<StorefrontShippingMethod[]> {
+  "use cache";
+  const remote = await fetchFromLaravel<{ data?: StorefrontShippingMethod[] }>(
+    "/shipping-methods"
+  );
+  if (remote?.data && Array.isArray(remote.data)) {
+    return remote.data;
+  }
+  return [];
+}
+
 /**
  * Fetches dynamic homepage banners, testimonials, FAQs, settings, and categories.
  */

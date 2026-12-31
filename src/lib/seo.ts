@@ -17,21 +17,49 @@ export function absoluteUrl(path = "/"): string {
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
-export function buildOrganizationSchema() {
+const BN_TO_EN_DIGITS: Record<string, string> = {
+  "০": "0",
+  "১": "1",
+  "২": "2",
+  "৩": "3",
+  "৪": "4",
+  "৫": "5",
+  "৬": "6",
+  "৭": "7",
+  "৮": "8",
+  "৯": "9",
+};
+
+export function normalizePhoneForTel(phone: string): string {
+  const en = phone.replace(/[০-৯]/g, (ch) => BN_TO_EN_DIGITS[ch] ?? ch);
+  const cleaned = en.replace(/[^\d+]/g, "");
+  return cleaned || SITE_CONFIG.contact.phoneRaw;
+}
+
+export function buildOrganizationSchema(settings?: Record<string, string>) {
   const url = getSiteUrl();
+  const email = settings?.support_email?.trim() || SITE_CONFIG.contact.email;
+  const phoneDisplay = settings?.support_phone?.trim();
+  const telephone = phoneDisplay
+    ? normalizePhoneForTel(phoneDisplay)
+    : SITE_CONFIG.contact.phoneRaw;
+  const addressLocality =
+    settings?.support_address?.trim() || SITE_CONFIG.contact.locationEn;
+  const logoPath = settings?.logo_url?.trim() || "/images/chashghorlogo.png";
+
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: SITE_CONFIG.brandName,
     alternateName: "ChashGhor",
     url,
-    logo: `${url}/images/chashghorlogo.png`,
+    logo: absoluteUrl(logoPath),
     description: SITE_CONFIG.brandTagline,
-    email: SITE_CONFIG.contact.email,
-    telephone: SITE_CONFIG.contact.phoneRaw,
+    email,
+    telephone,
     address: {
       "@type": "PostalAddress",
-      addressLocality: SITE_CONFIG.contact.locationEn,
+      addressLocality,
       addressCountry: "BD",
     },
     areaServed: {
@@ -40,8 +68,8 @@ export function buildOrganizationSchema() {
     },
     contactPoint: {
       "@type": "ContactPoint",
-      telephone: SITE_CONFIG.contact.phoneRaw,
-      email: SITE_CONFIG.contact.email,
+      telephone,
+      email,
       contactType: "customer service",
       areaServed: "BD",
       availableLanguage: ["Bengali", "English"],

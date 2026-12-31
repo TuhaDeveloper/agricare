@@ -10,11 +10,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
 
-    revalidatePath("/");
+    revalidatePath("/", "layout");
     revalidatePath("/shop");
     revalidatePath("/categories");
     revalidatePath("/guides");
     revalidatePath("/updates");
+    revalidatePath("/support");
 
     return NextResponse.json({ revalidated: true });
   } catch {

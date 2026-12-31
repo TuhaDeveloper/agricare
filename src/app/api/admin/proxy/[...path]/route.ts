@@ -39,11 +39,12 @@ async function proxyRequest(
   });
 
   if (upstream.ok && method !== "GET") {
-    revalidatePath("/");
+    revalidatePath("/", "layout");
     revalidatePath("/shop");
     revalidatePath("/categories");
     revalidatePath("/guides");
     revalidatePath("/updates");
+    revalidatePath("/support");
   }
 
   const data = await upstream.json().catch(() => ({}));

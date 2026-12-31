@@ -16,6 +16,9 @@ import {
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Container } from "@/components/ui/Container";
+import { getShippingMethods, getStorefrontConfig } from "@/lib/api";
+import { toBengaliNumber } from "@/lib/format";
+import { normalizePhoneForTel } from "@/lib/seo";
 import { SITE_CONFIG } from "@/lib/site-config";
 
 export const metadata: Metadata = {
@@ -26,10 +29,24 @@ export const metadata: Metadata = {
   },
 };
 
-export default function SupportPage() {
+export default async function SupportPage() {
+  const [storefront, shippingMethods] = await Promise.all([
+    getStorefrontConfig(),
+    getShippingMethods(),
+  ]);
+
+  const phoneDisplay =
+    storefront.settings.support_phone?.trim() || SITE_CONFIG.contact.phoneDisplay;
+  const phoneHref = normalizePhoneForTel(phoneDisplay);
+  const email =
+    storefront.settings.support_email?.trim() || SITE_CONFIG.contact.email;
+  const address =
+    storefront.settings.support_address?.trim() || SITE_CONFIG.contact.locationBn;
+  const codEnabled = storefront.settings.cod_enabled !== "0";
+
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
+      <SiteHeader announcementText={storefront.settings.announcement_text} />
 
       <main className="flex-1 pb-12">
         {/* Compact Clean Header */}
@@ -65,7 +82,7 @@ export default function SupportPage() {
             className="grid grid-cols-1 gap-4 sm:grid-cols-3"
           >
             <a
-              href={`tel:${SITE_CONFIG.contact.phoneRaw}`}
+              href={`tel:${phoneHref}`}
               className="group flex items-start gap-3.5 rounded-2xl border border-border bg-surface p-5 shadow-[0_2px_10px_rgba(24,44,34,0.03)] transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
             >
               <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FBF1DF] text-[#9A6A1F] transition-colors group-hover:bg-primary group-hover:text-on-primary">
@@ -74,16 +91,16 @@ export default function SupportPage() {
               <div className="min-w-0 space-y-0.5">
                 <p className="text-xs font-semibold text-foreground-muted">ফোন হেল্পলাইন</p>
                 <p className="truncate text-base font-extrabold text-foreground group-hover:text-primary">
-                  {SITE_CONFIG.contact.phoneDisplay}
+                  {phoneDisplay}
                 </p>
                 <p className="text-[11px] text-foreground-muted">
-                  {SITE_CONFIG.contact.phoneIntl}
+                  সরাসরি কল করতে ক্লিক করুন
                 </p>
               </div>
             </a>
 
             <a
-              href={`mailto:${SITE_CONFIG.contact.email}`}
+              href={`mailto:${email}`}
               className="group flex items-start gap-3.5 rounded-2xl border border-border bg-surface p-5 shadow-[0_2px_10px_rgba(24,44,34,0.03)] transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
             >
               <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FBF1DF] text-[#9A6A1F] transition-colors group-hover:bg-primary group-hover:text-on-primary">
@@ -92,7 +109,7 @@ export default function SupportPage() {
               <div className="min-w-0 space-y-0.5">
                 <p className="text-xs font-semibold text-foreground-muted">ইমেইল সাপোর্ট</p>
                 <p className="truncate text-sm font-extrabold text-foreground group-hover:text-primary sm:text-base">
-                  {SITE_CONFIG.contact.email}
+                  {email}
                 </p>
                 <p className="text-[11px] text-foreground-muted">
                   ২৪ ঘণ্টার মধ্যে উত্তর
@@ -107,10 +124,10 @@ export default function SupportPage() {
               <div className="min-w-0 space-y-0.5">
                 <p className="text-xs font-semibold text-foreground-muted">অফিস ও অবস্থান</p>
                 <p className="text-base font-extrabold text-foreground">
-                  {SITE_CONFIG.contact.locationBn}
+                  {address}
                 </p>
                 <p className="text-[11px] text-foreground-muted">
-                  {SITE_CONFIG.contact.locationEn}, Bangladesh
+                  বাংলাদেশ
                 </p>
               </div>
             </div>
@@ -138,26 +155,71 @@ export default function SupportPage() {
               </div>
 
               <div className="space-y-2.5 text-sm">
-                <div className="flex items-center justify-between rounded-xl border border-[#EDE3CE] bg-[#FBF7EE] px-4 py-3">
-                  <div className="flex items-center gap-2 text-foreground">
-                    <Clock className="h-4 w-4 text-[#B88424]" aria-hidden="true" />
-                    <span className="font-semibold">ঢাকা সিটির ভেতরে</span>
-                  </div>
-                  <span className="font-bold text-primary">২৪–৪৮ ঘণ্টা · ৳ ৬০</span>
-                </div>
+                {shippingMethods.length > 0 ? (
+                  shippingMethods.map((method, idx) => (
+                    <div
+                      key={method.id}
+                      className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-3 ${
+                        idx === 0
+                          ? "border-[#EDE3CE] bg-[#FBF7EE]"
+                          : "border-border bg-surface-tint"
+                      }`}
+                    >
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-2 text-foreground">
+                          {idx === 0 ? (
+                            <Clock
+                              className="h-4 w-4 text-[#B88424]"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <Package
+                              className="h-4 w-4 text-primary"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span className="font-semibold">{method.name_bn}</span>
+                        </div>
+                        {method.free_shipping_min_bdt ? (
+                          <p className="pl-6 text-[11px] text-foreground-muted">
+                            ৳ {toBengaliNumber(method.free_shipping_min_bdt)}+ অর্ডারে ফ্রি ডেলিভারি
+                          </p>
+                        ) : null}
+                      </div>
+                      <span className="font-bold text-primary">
+                        {method.estimated_days_text} · ৳{" "}
+                        {toBengaliNumber(method.base_fee_bdt)}
+                      </span>
+                    </div>
+                  ))
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between rounded-xl border border-[#EDE3CE] bg-[#FBF7EE] px-4 py-3">
+                      <div className="flex items-center gap-2 text-foreground">
+                        <Clock className="h-4 w-4 text-[#B88424]" aria-hidden="true" />
+                        <span className="font-semibold">ঢাকা সিটির ভেতরে</span>
+                      </div>
+                      <span className="font-bold text-primary">২৪–৪৮ ঘণ্টা · ৳ ৬০</span>
+                    </div>
 
-                <div className="flex items-center justify-between rounded-xl border border-border bg-surface-tint px-4 py-3">
-                  <div className="flex items-center gap-2 text-foreground">
-                    <Package className="h-4 w-4 text-primary" aria-hidden="true" />
-                    <span className="font-semibold">ঢাকার বাইরে সারা দেশ</span>
-                  </div>
-                  <span className="font-bold text-primary">২–৪ দিন · ৳ ১২০</span>
-                </div>
+                    <div className="flex items-center justify-between rounded-xl border border-border bg-surface-tint px-4 py-3">
+                      <div className="flex items-center gap-2 text-foreground">
+                        <Package className="h-4 w-4 text-primary" aria-hidden="true" />
+                        <span className="font-semibold">ঢাকার বাইরে সারা দেশ</span>
+                      </div>
+                      <span className="font-bold text-primary">২–৪ দিন · ৳ ১২০</span>
+                    </div>
+                  </>
+                )}
               </div>
 
               <p className="flex items-center gap-2 text-xs text-foreground-muted">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                <span>সকল অর্ডারেই ক্যাশ অন ডেলিভারি (COD) সুবিধা উপলব্ধ।</span>
+                <span>
+                  {codEnabled
+                    ? "সকল অর্ডারেই ক্যাশ অন ডেলিভারি (COD) সুবিধা উপলব্ধ।"
+                    : "পেমেন্ট সংক্রান্ত তথ্যের জন্য আমাদের সাপোর্টে যোগাযোগ করুন।"}
+                </span>
               </p>
             </section>
 
@@ -256,7 +318,10 @@ export default function SupportPage() {
         </Container>
       </main>
 
-      <SiteFooter />
+      <SiteFooter
+        categories={storefront.categories}
+        settings={storefront.settings}
+      />
     </div>
   );
 }
